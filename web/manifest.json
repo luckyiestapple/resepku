@@ -1,11 +1,11 @@
 {
-    "name": "resepku",
-    "short_name": "resepku",
+    "name": "ResepKu",
+    "short_name": "ResepKu",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAF7F2",
+    "theme_color": "#D97757",
+    "description": "Aplikasi Pencarian Resep Masakan, Perencana Menu Mingguan (Meal Planner), dan Daftar Belanja Otomatis.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
