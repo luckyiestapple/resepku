@@ -8,8 +8,8 @@ import '../../data/repositories/meal_plan_repository.dart';
 import '../../data/repositories/recipe_repository.dart';
 import '../../data/repositories/shopping_list_repository.dart';
 
-/// ViewModel managing the Monday–Sunday weekly meal planner, daily notes,
-/// API/favorite recipe selection, and automatic shopping list generation.
+/// ViewModel managing the Monday–Sunday weekly meal planner, initial 10-meal
+/// Nusantara seeding, and automatic synchronization with `shopping_list`.
 class MealPlannerViewModel extends ChangeNotifier {
   MealPlannerViewModel({
     MealPlanRepository? planRepository,
@@ -34,7 +34,6 @@ class MealPlannerViewModel extends ChangeNotifier {
   Map<String, List<MealPlanModel>> _weekPlans = {};
   String _currentNote = '';
   bool _loading = true;
-  bool _generatingShopping = false;
   String? _error;
 
   DateTime get selectedDay => _selectedDay;
@@ -42,7 +41,6 @@ class MealPlannerViewModel extends ChangeNotifier {
   Map<String, List<MealPlanModel>> get weekPlans => _weekPlans;
   String get currentNote => _currentNote;
   bool get loading => _loading;
-  bool get generatingShopping => _generatingShopping;
   String? get error => _error;
 
   List<MealPlanModel> get selectedDayPlans =>
@@ -66,6 +64,7 @@ class MealPlannerViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await _planRepo.seedInitialPlansIfNeeded();
       final start = weekStart;
       final end = start.add(const Duration(days: 6));
       _weekPlans = await _planRepo.getMealPlansInRange(start, end);
@@ -107,18 +106,8 @@ class MealPlannerViewModel extends ChangeNotifier {
   Future<List<RecipeModel>> loadFavoriteRecipes() =>
       _recipeRepo.getFavorites();
 
-  Future<int> generateShoppingList({bool weekly = true}) async {
-    final targets = weekly ? allWeekPlans : selectedDayPlans;
-    if (targets.isEmpty || _generatingShopping) return 0;
-    _generatingShopping = true;
-    notifyListeners();
-    try {
-      return await _shoppingRepo.generateFromMealPlans(targets);
-    } finally {
-      _generatingShopping = false;
-      notifyListeners();
-    }
-  }
+  Future<int> syncWeekToShoppingList() =>
+      _shoppingRepo.generateFromMealPlans(allWeekPlans);
 
   @override
   void dispose() {

@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../../core/utils/measure_parser.dart';
 import '../../../core/utils/recipe_labels.dart';
 
-/// Relational SQLite database (`resepku.db`, schema v5) with foreign-key
-/// constraints linking `recipes`, `meal_plans`, and `shopping_list`.
+/// Relational SQLite database (`resepku.db`, schema v6) linking `recipes`,
+/// `meal_plans`, `shopping_list` (accumulated quantities + `used_in_recipes`),
+/// and `shopping_contributions` for exact add/merge/subtract synchronization.
 class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
@@ -24,16 +26,16 @@ class AppDatabase {
     final dbPath = join(await getDatabasesPath(), 'resepku.db');
     return openDatabase(
       dbPath,
-      version: 5,
+      version: 6,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
-      onCreate: _createV5Schema,
+      onCreate: _createV6Schema,
       onUpgrade: _upgradeSchema,
     );
   }
 
-  Future<void> _createV5Schema(Database db, int version) async {
+  Future<void> _createV6Schema(Database db, int version) async {
     await db.execute('''
       CREATE TABLE recipes (
         meal_id TEXT PRIMARY KEY,
@@ -69,17 +71,41 @@ class AppDatabase {
     ''');
 
     await db.execute('''
-      CREATE TABLE shopping_list (
+      CREATE TABLE app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
+
+    await _createShoppingTables(db);
+  }
+
+  Future<void> _createShoppingTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS shopping_list (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        ingredient TEXT NOT NULL,
-        measure TEXT NOT NULL,
-        recipe_name TEXT NOT NULL,
-        meal_id TEXT,
-        meal_plan_id INTEGER,
+        nama_bahan TEXT NOT NULL,
+        normalized_name TEXT NOT NULL,
+        jumlah REAL NOT NULL DEFAULT 0,
+        satuan TEXT NOT NULL DEFAULT '',
+        is_numeric INTEGER NOT NULL DEFAULT 1,
+        used_in_recipes TEXT NOT NULL DEFAULT '',
         is_checked INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
-        FOREIGN KEY (meal_id) REFERENCES recipes(meal_id) ON DELETE SET NULL,
-        FOREIGN KEY (meal_plan_id) REFERENCES meal_plans(id) ON DELETE SET NULL
+        UNIQUE(normalized_name, satuan)
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS shopping_contributions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        shopping_item_id INTEGER NOT NULL,
+        meal_plan_id INTEGER,
+        source_label TEXT NOT NULL,
+        jumlah REAL NOT NULL,
+        is_numeric INTEGER NOT NULL DEFAULT 1,
+        FOREIGN KEY (shopping_item_id) REFERENCES shopping_list(id) ON DELETE CASCADE,
+        FOREIGN KEY (meal_plan_id) REFERENCES meal_plans(id) ON DELETE CASCADE
       )
     ''');
   }
@@ -91,6 +117,9 @@ class AppDatabase {
   ) async {
     if (oldVersion < 5) {
       await _migrateToV5(db);
+    }
+    if (oldVersion < 6) {
+      await _migrateToV6(db);
     }
   }
 
@@ -220,24 +249,78 @@ class AppDatabase {
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
+  }
 
-    if (tables.contains('shopping_list')) {
-      final cols = (await db.rawQuery(
-        'PRAGMA table_info(shopping_list)',
-      )).map((c) => c['name'] as String).toSet();
-      if (!cols.contains('meal_id')) {
-        await db.execute('ALTER TABLE shopping_list ADD COLUMN meal_id TEXT');
-      }
-      if (!cols.contains('meal_plan_id')) {
-        await db.execute(
-          'ALTER TABLE shopping_list ADD COLUMN meal_plan_id INTEGER',
+  Future<void> _migrateToV6(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
+
+    final cols = (await db.rawQuery(
+      'PRAGMA table_info(shopping_list)',
+    )).map((c) => c['name'] as String).toSet();
+
+    if (!cols.contains('nama_bahan')) {
+      final oldRows = await db.query('shopping_list');
+      await db.execute('DROP TABLE IF EXISTS shopping_list');
+      await _createShoppingTables(db);
+
+      final nowIso = DateTime.now().toIso8601String();
+      for (final old in oldRows) {
+        final name = (old['ingredient'] ?? '').toString().trim();
+        if (name.isEmpty) continue;
+        final parsed = MeasureParser.parse((old['measure'] ?? '').toString());
+        final normName = name.toLowerCase();
+        final recipeName = (old['recipe_name'] ?? 'Resep').toString();
+        final checked = old['is_checked'] == 1;
+
+        final existing = await db.query(
+          'shopping_list',
+          where: 'normalized_name = ? AND satuan = ?',
+          whereArgs: [normName, parsed.unit],
         );
+        int itemId;
+        if (existing.isEmpty) {
+          itemId = await db.insert('shopping_list', {
+            'nama_bahan': name,
+            'normalized_name': normName,
+            'jumlah': parsed.quantity,
+            'satuan': parsed.unit,
+            'is_numeric': parsed.isNumeric ? 1 : 0,
+            'used_in_recipes': recipeName,
+            'is_checked': checked ? 1 : 0,
+            'created_at': nowIso,
+          });
+        } else {
+          itemId = existing.first['id'] as int;
+        }
+        await db.insert('shopping_contributions', {
+          'shopping_item_id': itemId,
+          'meal_plan_id': null,
+          'source_label': recipeName,
+          'jumlah': parsed.quantity,
+          'is_numeric': parsed.isNumeric ? 1 : 0,
+        });
       }
-      if (!cols.contains('created_at')) {
-        await db.execute(
-          "ALTER TABLE shopping_list ADD COLUMN created_at TEXT NOT NULL DEFAULT ''",
-        );
-      }
+    } else {
+      await _createShoppingTables(db);
+    }
+
+    // If user already had meal plans from earlier versions, avoid overwriting them
+    // unless `meal_plans` is currently empty.
+    final existingPlanCount =
+        Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM meal_plans'),
+        ) ??
+        0;
+    if (existingPlanCount > 0) {
+      await db.insert('app_meta', {
+        'key': 'initial_seed_done',
+        'value': '1',
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
   }
 }
