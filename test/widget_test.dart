@@ -6,8 +6,14 @@ import 'package:resepku/core/utils/recipe_labels.dart';
 import 'package:resepku/data/datasources/local/indonesian_recipes_data.dart';
 import 'package:resepku/data/datasources/remote/meal_api_service.dart';
 import 'package:resepku/data/models/recipe_model.dart';
+import 'package:resepku/l10n/app_localizations.dart';
+import 'package:resepku/main.dart';
 import 'package:resepku/presentation/widgets/recipe_card.dart';
 import 'package:resepku/presentation/widgets/recipe_image.dart';
+import 'package:resepku/providers/locale_provider.dart';
+import 'package:resepku/providers/theme_provider.dart';
+import 'package:resepku/screens/profile_settings_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('Warm Soft Tone theme & colors', () {
@@ -129,6 +135,145 @@ void main() {
       expect(find.text('Mie Aceh Tumis Spesial'), findsOneWidget);
       expect(find.text('Indonesia (Aceh) • Hidangan utama'), findsOneWidget);
       expect(find.text('9 bahan'), findsOneWidget);
+    });
+  });
+
+  group('Fondasi: ThemeProvider, LocaleProvider & ProfileSettingsScreen', () {
+    test('ThemeProvider persists theme mode in SharedPreferences', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final provider = ThemeProvider(prefs: prefs);
+      await provider.load();
+      expect(provider.themeMode, ThemeMode.system);
+
+      await provider.setThemeMode(ThemeMode.dark);
+      expect(provider.themeMode, ThemeMode.dark);
+      expect(prefs.getString(ThemeProvider.storageKey), 'dark');
+
+      final reloaded = ThemeProvider(prefs: prefs);
+      await reloaded.load();
+      expect(reloaded.themeMode, ThemeMode.dark);
+    });
+
+    test('LocaleProvider persists supported locale in SharedPreferences', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final provider = LocaleProvider(prefs: prefs);
+      await provider.load();
+      expect(provider.locale, const Locale('id'));
+
+      await provider.setLocale(const Locale('en'));
+      expect(provider.locale, const Locale('en'));
+      expect(prefs.getString(LocaleProvider.storageKey), 'en');
+
+      // Unsupported locale should be ignored
+      await provider.setLocale(const Locale('fr'));
+      expect(provider.locale, const Locale('en'));
+    });
+
+    test('buildResepKuDarkTheme uses dark brightness and legible contrast', () {
+      final dark = buildResepKuDarkTheme();
+      expect(dark.brightness, Brightness.dark);
+      expect(dark.scaffoldBackgroundColor, AppColors.darkBackground);
+      expect(dark.colorScheme.onSurface, AppColors.darkTextPrimary);
+    });
+
+    testWidgets('ProfileSettingsScreen switches language and theme mode', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final localeProvider = LocaleProvider(prefs: prefs);
+      final themeProvider = ThemeProvider(prefs: prefs);
+
+      await tester.pumpWidget(
+        ResepKuApp(
+          localeProvider: localeProvider,
+          themeProvider: themeProvider,
+          homeOverride: const ProfileSettingsScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Default Indonesian
+      expect(find.text('Profil & Pengaturan'), findsOneWidget);
+      expect(find.text('Bahasa Inggris'), findsOneWidget);
+
+      // Switch language to English
+      await tester.ensureVisible(find.text('Bahasa Inggris'));
+      await tester.tap(find.text('Bahasa Inggris'));
+      await tester.pumpAndSettle();
+      expect(find.text('Profile & Settings'), findsOneWidget);
+      expect(localeProvider.locale, const Locale('en'));
+
+      // Switch theme to Dark
+      await tester.ensureVisible(find.text('Dark'));
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+      expect(themeProvider.themeMode, ThemeMode.dark);
+    });
+
+    testWidgets('BottomNavigationBar renders 5 localized tabs in id and en', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final localeProvider = LocaleProvider(prefs: prefs);
+      final themeProvider = ThemeProvider(prefs: prefs);
+
+      await tester.pumpWidget(
+        ResepKuApp(
+          localeProvider: localeProvider,
+          themeProvider: themeProvider,
+          homeOverride: Builder(
+            builder: (context) {
+              final l10n = AppLocalizations.of(context)!;
+              return Scaffold(
+                bottomNavigationBar: BottomNavigationBar(
+                  items: [
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.search),
+                      label: l10n.navRecipes,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.favorite_border),
+                      label: l10n.navFavorites,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.calendar_month_outlined),
+                      label: l10n.navPlanner,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.shopping_basket_outlined),
+                      label: l10n.navShopping,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.person_outline),
+                      label: l10n.navProfile,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Resep'), findsOneWidget);
+      expect(find.text('Favorit'), findsOneWidget);
+      expect(find.text('Planner'), findsOneWidget);
+      expect(find.text('Belanja'), findsOneWidget);
+      expect(find.text('Profil'), findsOneWidget);
+
+      await localeProvider.setLocale(const Locale('en'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recipes'), findsOneWidget);
+      expect(find.text('Favorites'), findsOneWidget);
+      expect(find.text('Planner'), findsOneWidget);
+      expect(find.text('Shopping'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
     });
   });
 }

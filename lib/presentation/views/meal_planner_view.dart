@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/utils/recipe_labels.dart';
 import '../../data/models/recipe_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../viewmodels/meal_planner_viewmodel.dart';
 import '../widgets/message_state.dart';
 import '../widgets/recipe_image.dart';
 import 'recipe_detail_view.dart';
 
-/// Weekly Meal Planner (Senin – Minggu) backed by SQLite `meal_plans`, allowing
-/// selection from external API/local recipes or Favorites and automatic extraction
-/// into the Shopping List.
+/// Weekly Meal Planner (Senin – Minggu) backed by SQLite `meal_plans`.
 class MealPlannerView extends StatefulWidget {
   const MealPlannerView({super.key});
 
@@ -66,21 +64,23 @@ class _MealPlannerViewState extends State<MealPlannerView> {
   }
 
   Future<void> _handleGenerateShopping({required bool weekly}) async {
+    final l10n = AppLocalizations.of(context)!;
     final added = await _viewModel.generateShoppingList(weekly: weekly);
     if (!mounted) return;
-    final scope = weekly ? 'Meal Planner minggu ini' : 'menu hari ini';
+    final scope = weekly ? l10n.plannerScopeWeek : l10n.plannerScopeToday;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           added == 0
-              ? 'Semua bahan $scope sudah ada di Daftar Belanja.'
-              : '$added bahan dari $scope ditambahkan ke Daftar Belanja.',
+              ? l10n.plannerShoppingAllExist(scope)
+              : l10n.plannerShoppingAdded(added, scope),
         ),
       ),
     );
   }
 
-  Widget _buildWeekStrip(ThemeData theme) {
+  Widget _buildWeekStrip(AppLocalizations l10n, ThemeData theme) {
+    final colors = theme.colorScheme;
     final today = dateOnly(DateTime.now());
     final start = _viewModel.weekStart;
 
@@ -92,7 +92,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
             Row(
               children: [
                 IconButton(
-                  tooltip: 'Minggu sebelumnya',
+                  tooltip: l10n.plannerPrevWeekTooltip,
                   onPressed: () => _viewModel.selectDay(
                     _viewModel.selectedDay.subtract(const Duration(days: 7)),
                   ),
@@ -106,20 +106,20 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: colors.onSurface,
                         ),
                       ),
                       Text(
-                        '${_viewModel.weekMealCount} menu terjadwal minggu ini',
+                        l10n.plannerScheduledCount(_viewModel.weekMealCount),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Minggu berikutnya',
+                  tooltip: l10n.plannerNextWeekTooltip,
                   onPressed: () => _viewModel.selectDay(
                     _viewModel.selectedDay.add(const Duration(days: 7)),
                   ),
@@ -146,13 +146,13 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primaryTerracotta
+                              ? colors.primary
                               : isToday
-                              ? AppColors.accentSage.withValues(alpha: 0.22)
+                              ? colors.secondaryContainer
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                           border: isToday && !isSelected
-                              ? Border.all(color: AppColors.accentSage)
+                              ? Border.all(color: colors.secondary)
                               : null,
                         ),
                         child: Column(
@@ -161,8 +161,8 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                               shortDayName(day),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: isSelected
-                                    ? Colors.white
-                                    : AppColors.textSecondary,
+                                    ? colors.onPrimary
+                                    : colors.onSurfaceVariant,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -171,8 +171,8 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                               '${day.day}',
                               style: theme.textTheme.titleSmall?.copyWith(
                                 color: isSelected
-                                    ? Colors.white
-                                    : AppColors.textPrimary,
+                                    ? colors.onPrimary
+                                    : colors.onSurface,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -190,8 +190,8 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: isSelected
-                                        ? Colors.white
-                                        : AppColors.primaryTerracotta,
+                                        ? colors.onPrimary
+                                        : colors.primary,
                                   ),
                                 ),
                               ),
@@ -211,30 +211,32 @@ class _MealPlannerViewState extends State<MealPlannerView> {
     );
   }
 
-  Widget _buildMealSlotTile(ThemeData theme, String mealSlot) {
+  Widget _buildMealSlotTile(
+    AppLocalizations l10n,
+    ThemeData theme,
+    String mealSlot,
+  ) {
+    final colors = theme.colorScheme;
     final entry = _viewModel.planForSlot(mealSlot);
     if (entry == null) {
       return ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
-          backgroundColor: AppColors.softHighlight,
-          child: const Icon(Icons.add, color: AppColors.primaryTerracotta),
+          backgroundColor: colors.primaryContainer,
+          child: Icon(Icons.add, color: colors.primary),
         ),
         title: Text(
           mealSlot,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: colors.onSurface,
           ),
         ),
-        subtitle: const Text(
-          'Ketuk untuk memilih resep dari API atau Favorit',
-          style: TextStyle(color: AppColors.textSecondary),
+        subtitle: Text(
+          l10n.plannerEmptySlotSubtitle,
+          style: TextStyle(color: colors.onSurfaceVariant),
         ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: AppColors.textSecondary,
-        ),
+        trailing: Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
         onTap: () => _chooseRecipeForSlot(mealSlot),
       );
     }
@@ -256,25 +258,25 @@ class _MealPlannerViewState extends State<MealPlannerView> {
         recipe.name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
+          color: colors.onSurface,
         ),
       ),
       subtitle: Text(
         '$mealSlot • ${areaLabel(recipe.area)}',
-        style: const TextStyle(color: AppColors.textSecondary),
+        style: TextStyle(color: colors.onSurfaceVariant),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: 'Ganti jadwal menu',
+            tooltip: l10n.plannerChangeMealTooltip,
             icon: const Icon(Icons.swap_horiz),
             onPressed: () => _chooseRecipeForSlot(mealSlot),
           ),
           IconButton(
-            tooltip: 'Hapus jadwal menu',
+            tooltip: l10n.plannerRemoveMealTooltip,
             icon: const Icon(Icons.close),
             onPressed: () => _viewModel.removeMeal(mealSlot),
           ),
@@ -289,24 +291,26 @@ class _MealPlannerViewState extends State<MealPlannerView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text(
-              'Meal Planner Mingguan',
-              style: TextStyle(fontWeight: FontWeight.w800),
+            title: Text(
+              l10n.plannerTitle,
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             actions: [
               TextButton.icon(
                 onPressed: () => _viewModel.selectDay(DateTime.now()),
                 icon: const Icon(Icons.today, size: 18),
-                label: const Text('Hari ini'),
+                label: Text(l10n.plannerToday),
               ),
               IconButton(
-                tooltip: 'Pilih tanggal di kalender',
+                tooltip: l10n.plannerPickDateTooltip,
                 onPressed: _pickAnyDate,
                 icon: const Icon(Icons.calendar_month_outlined),
               ),
@@ -320,7 +324,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                   message: _viewModel.error!,
                   action: TextButton(
                     onPressed: _viewModel.loadWeek,
-                    child: const Text('Muat ulang'),
+                    child: Text(l10n.reloadButton),
                   ),
                 )
               : Align(
@@ -330,7 +334,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                       children: [
-                        _buildWeekStrip(theme),
+                        _buildWeekStrip(l10n, theme),
                         const SizedBox(height: 18),
                         Wrap(
                           spacing: 10,
@@ -342,7 +346,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                               formatIndonesianDate(_viewModel.selectedDay),
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: colors.onSurface,
                               ),
                             ),
                             Wrap(
@@ -360,7 +364,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                                       Icons.add_shopping_cart,
                                       size: 18,
                                     ),
-                                    label: const Text('Belanja Hari Ini'),
+                                    label: Text(l10n.plannerTodayShoppingButton),
                                   ),
                                 if (_viewModel.allWeekPlans.isNotEmpty)
                                   FilledButton.icon(
@@ -370,21 +374,19 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                                             weekly: true,
                                           ),
                                     icon: _viewModel.generatingShopping
-                                        ? const SizedBox(
+                                        ? SizedBox(
                                             width: 16,
                                             height: 16,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              color: Colors.white,
+                                              color: colors.onPrimary,
                                             ),
                                           )
                                         : const Icon(
                                             Icons.playlist_add_check,
                                             size: 18,
                                           ),
-                                    label: const Text(
-                                      'Buat Daftar Belanja dari Meal Planner',
-                                    ),
+                                    label: Text(l10n.plannerWeekShoppingButton),
                                   ),
                               ],
                             ),
@@ -401,6 +403,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                               ) ...[
                                 if (i > 0) const Divider(height: 1),
                                 _buildMealSlotTile(
+                                  l10n,
                                   theme,
                                   MealPlannerViewModel.mealSlots[i],
                                 ),
@@ -410,10 +413,10 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          'Catatan Memasak',
+                          l10n.plannerCookingNotesTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: colors.onSurface,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -421,9 +424,8 @@ class _MealPlannerViewState extends State<MealPlannerView> {
                           controller: _noteController,
                           minLines: 3,
                           maxLines: 5,
-                          decoration: const InputDecoration(
-                            hintText:
-                                'Contoh: marinasi ayam malam sebelumnya, siapkan santan segar…',
+                          decoration: InputDecoration(
+                            hintText: l10n.plannerCookingNotesHint,
                             alignLabelWithHint: true,
                           ),
                           onChanged: _viewModel.updateNote,
@@ -476,8 +478,9 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
       if (mounted) setState(() => _apiResults = results);
     } catch (_) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pencarian resep gagal. Coba lagi.')),
+          SnackBar(content: Text(l10n.plannerPickerSearchFailed)),
         );
       }
     } finally {
@@ -503,7 +506,12 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
     super.dispose();
   }
 
-  Widget _buildRecipeList(List<RecipeModel> recipes, String emptyMessage) {
+  Widget _buildRecipeList(
+    BuildContext context,
+    List<RecipeModel> recipes,
+    String emptyMessage,
+  ) {
+    final colors = Theme.of(context).colorScheme;
     if (recipes.isEmpty) {
       return Center(
         child: Padding(
@@ -511,7 +519,7 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
           child: Text(
             emptyMessage,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: colors.onSurfaceVariant),
           ),
         ),
       );
@@ -550,9 +558,10 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     return AlertDialog(
-      backgroundColor: AppColors.background,
-      title: const Text('Pilih Resep untuk Jadwal'),
+      title: Text(l10n.plannerPickerTitle),
       content: SizedBox(
         width: 460,
         height: 460,
@@ -560,12 +569,12 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
           children: [
             TabBar(
               controller: _tabController,
-              labelColor: AppColors.primaryTerracotta,
-              unselectedLabelColor: AppColors.textSecondary,
-              indicatorColor: AppColors.primaryTerracotta,
-              tabs: const [
-                Tab(text: 'Resep API & Nusantara'),
-                Tab(text: 'Resep Favorit'),
+              labelColor: colors.primary,
+              unselectedLabelColor: colors.onSurfaceVariant,
+              indicatorColor: colors.primary,
+              tabs: [
+                Tab(text: l10n.plannerPickerTabApi),
+                Tab(text: l10n.plannerPickerTabFavorites),
               ],
             ),
             const SizedBox(height: 12),
@@ -578,7 +587,7 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
                       TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
-                          hintText: 'Cari resep API atau masakan Nusantara…',
+                          hintText: l10n.plannerPickerSearchHint,
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: IconButton(
                             icon: const Icon(Icons.arrow_forward),
@@ -593,8 +602,9 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
                         child: _loadingApi
                             ? const Center(child: CircularProgressIndicator())
                             : _buildRecipeList(
+                                context,
                                 _apiResults,
-                                'Resep tidak ditemukan.',
+                                l10n.plannerPickerEmptyApi,
                               ),
                       ),
                     ],
@@ -602,8 +612,9 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
                   _loadingFavs
                       ? const Center(child: CircularProgressIndicator())
                       : _buildRecipeList(
+                          context,
                           _favorites,
-                          'Belum ada resep favorit tersimpan di SQLite.',
+                          l10n.plannerPickerEmptyFavorites,
                         ),
                 ],
               ),
@@ -614,7 +625,7 @@ class _MealRecipePickerDialogState extends State<_MealRecipePickerDialog>
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Batal'),
+          child: Text(l10n.cancelButton),
         ),
       ],
     );

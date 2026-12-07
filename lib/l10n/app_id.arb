@@ -1,0 +1,234 @@
+{
+  "@@locale": "id",
+  "appTitle": "ResepKu",
+  "appSubtitle": "Inspirasi masakan Nusantara & dunia ala dapur rumahan",
+
+  "navRecipes": "Resep",
+  "navFavorites": "Favorit",
+  "navPlanner": "Planner",
+  "navShopping": "Belanja",
+  "navProfile": "Profil",
+
+  "settingsTitle": "Profil & Pengaturan",
+  "accountInfoTitle": "Info Akun",
+  "guestUserTitle": "Mode Tamu",
+  "guestUserSubtitle": "Masuk untuk membuka detail resep, favorit, meal planner, dan daftar belanja.",
+  "accountStatusLabel": "Status",
+  "guestStatusValue": "Belum masuk (Tamu)",
+  "signedInStatusValue": "Sudah masuk",
+  "logoutButton": "Keluar",
+  "logoutConfirmTitle": "Keluar dari akun?",
+  "logoutConfirmMessage": "Sesi akun saat ini akan dihapus. Anda dapat masuk kembali kapan saja.",
+  "logoutSuccessMessage": "Berhasil keluar dari akun.",
+  "guestLogoutNotice": "Anda sedang menggunakan mode tamu dan belum masuk ke akun.",
+
+  "languageSectionTitle": "Bahasa",
+  "languageSubtitle": "Pilih bahasa tampilan aplikasi",
+  "languageIndonesian": "Bahasa Indonesia",
+  "languageEnglish": "Bahasa Inggris",
+
+  "themeSectionTitle": "Tema Tampilan",
+  "themeSubtitle": "Sesuaikan tema terang, gelap, atau ikuti sistem",
+  "themeSystem": "Ikuti Sistem",
+  "themeLight": "Terang",
+  "themeDark": "Gelap",
+
+  "appInfoTitle": "Tentang Aplikasi",
+  "appInfoDescription": "ResepKu membantu mencari resep masakan, merencanakan menu mingguan, dan membuat daftar belanja otomatis.",
+  "appVersionLabel": "Versi {version}",
+  "@appVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+
+  "retryButton": "Coba lagi",
+  "reloadButton": "Muat ulang",
+  "cancelButton": "Batal",
+  "saveButton": "Simpan",
+  "addButton": "Tambah",
+  "deleteButton": "Hapus",
+  "closeButton": "Tutup",
+
+  "errorNoInternet": "Tidak ada koneksi internet. Periksa jaringan Anda lalu coba lagi.",
+  "errorQuotaExceeded": "Kuota permintaan API telah habis. Coba lagi nanti atau gunakan resep tersimpan.",
+  "errorEmptyData": "Belum ada data yang dapat ditampilkan.",
+  "errorInvalidInput": "Input tidak valid. Periksa kembali isian Anda.",
+
+  "searchHint": "Cari resep (mis. rendang, papeda, soto, sushi)…",
+  "clearSearchTooltip": "Bersihkan kata kunci",
+  "searchButtonTooltip": "Cari resep",
+  "cuisineOriginLabel": "Asal masakan",
+  "filterAll": "Semua",
+  "filterSnack": "Makanan ringan",
+  "filterMain": "Makanan berat",
+  "filterAllRegions": "Semua daerah",
+  "recipeCount": "{count} resep",
+  "@recipeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipesEmptyMessage": "Resep belum ditemukan. Coba kata kunci atau filter lain.",
+
+  "favoritesTitle": "Resep Favorit",
+  "favoritesEmptyMessage": "Resep favorit yang kamu simpan ke SQLite akan muncul otomatis di sini.",
+
+  "ingredientCount": "{count} bahan",
+  "@ingredientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewIngredientsHint": "Lihat detail bahan",
+
+  "plannerTitle": "Meal Planner Mingguan",
+  "plannerToday": "Hari ini",
+  "plannerPickDateTooltip": "Pilih tanggal di kalender",
+  "plannerPrevWeekTooltip": "Minggu sebelumnya",
+  "plannerNextWeekTooltip": "Minggu berikutnya",
+  "plannerScheduledCount": "{count} menu terjadwal minggu ini",
+  "@plannerScheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerEmptySlotSubtitle": "Ketuk untuk memilih resep dari API atau Favorit",
+  "plannerChangeMealTooltip": "Ganti jadwal menu",
+  "plannerRemoveMealTooltip": "Hapus jadwal menu",
+  "plannerTodayShoppingButton": "Belanja Hari Ini",
+  "plannerWeekShoppingButton": "Buat Daftar Belanja dari Meal Planner",
+  "plannerCookingNotesTitle": "Catatan Memasak",
+  "plannerCookingNotesHint": "Contoh: marinasi ayam malam sebelumnya, siapkan santan segar…",
+  "plannerScopeWeek": "Meal Planner minggu ini",
+  "plannerScopeToday": "menu hari ini",
+  "plannerShoppingAllExist": "Semua bahan {scope} sudah ada di Daftar Belanja.",
+  "@plannerShoppingAllExist": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerShoppingAdded": "{count} bahan dari {scope} ditambahkan ke Daftar Belanja.",
+  "@plannerShoppingAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPickerTitle": "Pilih Resep untuk Jadwal",
+  "plannerPickerTabApi": "Resep API & Nusantara",
+  "plannerPickerTabFavorites": "Resep Favorit",
+  "plannerPickerSearchHint": "Cari resep API atau masakan Nusantara…",
+  "plannerPickerSearchFailed": "Pencarian resep gagal. Coba lagi.",
+  "plannerPickerEmptyApi": "Resep tidak ditemukan.",
+  "plannerPickerEmptyFavorites": "Belum ada resep favorit tersimpan di SQLite.",
+
+  "shoppingTitle": "Daftar Belanja Otomatis",
+  "shoppingDeleteChecked": "Hapus dibeli",
+  "shoppingClearAllTooltip": "Kosongkan semua",
+  "shoppingAddIngredient": "Tambah Bahan",
+  "shoppingEmptyMessage": "Daftar belanja masih kosong. Ekstrak bahan otomatis dari Detail Resep atau Meal Planner, atau tekan \"Tambah Bahan\".",
+  "shoppingAddDialogTitle": "Tambah Bahan Manual",
+  "shoppingIngredientNameLabel": "Nama bahan",
+  "shoppingIngredientNameHint": "Contoh: Minyak goreng",
+  "shoppingMeasureLabel": "Takaran / jumlah (opsional)",
+  "shoppingMeasureHint": "Contoh: 1 liter",
+  "shoppingClearDialogTitle": "Kosongkan daftar belanja?",
+  "shoppingClearDialogMessage": "Semua bahan yang ada di daftar belanja akan dihapus dari SQLite.",
+  "shoppingClearAllConfirm": "Hapus semua",
+  "shoppingAllPurchased": "Semua bahan sudah dibeli!",
+  "shoppingRemainingCount": "{count} bahan belum dibeli",
+  "@shoppingRemainingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingCheckedSummary": "{checked} dari {total} item sudah dicentang",
+  "@shoppingCheckedSummary": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingForRecipe": "Untuk: {recipes}",
+  "@shoppingForRecipe": {
+    "placeholders": {
+      "recipes": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingDeleteItemTooltip": "Hapus item",
+
+  "detailIngredientsTitle": "Bahan-bahan ({count})",
+  "@detailIngredientsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailAddToShoppingButton": "+ Tambah ke Daftar Belanja",
+  "detailNoIngredients": "Daftar bahan belum tersedia.",
+  "detailStepsTitle": "Langkah Memasak",
+  "detailNoInstructions": "Instruksi memasak belum tersedia.",
+  "detailRemoveFavoriteTooltip": "Hapus dari favorit",
+  "detailSaveFavoriteTooltip": "Simpan ke favorit",
+  "detailSavedFavoriteLabel": "Tersimpan di Favorit",
+  "detailSaveFavoriteLabel": "Simpan ke Favorit (SQLite)",
+  "detailScheduleButton": "Jadwalkan ke Meal Planner",
+  "detailFavoriteAddedSnack": "Resep disimpan ke Favorit (SQLite).",
+  "detailFavoriteRemovedSnack": "Resep dihapus dari Favorit.",
+  "detailShoppingAllExistSnack": "Semua bahan resep ini sudah ada di Daftar Belanja.",
+  "detailShoppingAddedSnack": "{count} bahan ditambahkan ke Daftar Belanja.",
+  "@detailShoppingAddedSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailScheduleDialogTitle": "Jadwalkan ke Meal Planner",
+  "detailPickDayLabel": "Pilih Hari (Senin – Minggu)",
+  "detailOtherDateLabel": "Tanggal lain: {date}",
+  "@detailOtherDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detailMealTimeLabel": "Waktu Makan",
+  "detailSaveScheduleButton": "Simpan Jadwal",
+  "detailScheduledSnack": "Dijadwalkan ke {slot} ({date}).",
+  "@detailScheduledSnack": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
+}

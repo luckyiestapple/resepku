@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/utils/recipe_labels.dart';
+import '../../l10n/app_localizations.dart';
 import '../viewmodels/recipe_search_viewmodel.dart';
 import '../widgets/message_state.dart';
 import '../widgets/recipe_card.dart';
 
-/// Home screen (Beranda) for searching Indonesian Sabang–Merauke dishes and
-/// international recipes from the external MealDB API.
+/// Home screen for searching Indonesian Sabang–Merauke dishes and
+/// international recipes from the external API.
 class RecipeSearchView extends StatefulWidget {
   const RecipeSearchView({super.key});
 
@@ -34,7 +34,9 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, _) {
@@ -44,17 +46,17 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'ResepKu',
+                Text(
+                  l10n.appTitle,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: colors.onSurface,
                   ),
                 ),
                 Text(
-                  'Inspirasi masakan Nusantara & dunia ala dapur rumahan',
+                  l10n.appSubtitle,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -74,22 +76,18 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
                         final searchBar = SearchBar(
                           controller: _searchController,
                           elevation: const WidgetStatePropertyAll(0),
-                          backgroundColor: const WidgetStatePropertyAll(
-                            AppColors.cardSurface,
+                          backgroundColor: WidgetStatePropertyAll(
+                            colors.surfaceContainerHighest,
                           ),
-                          side: const WidgetStatePropertyAll(
-                            BorderSide(color: AppColors.border),
+                          side: WidgetStatePropertyAll(
+                            BorderSide(color: colors.outline),
                           ),
-                          hintText:
-                              'Cari resep (mis. rendang, papeda, soto, sushi)…',
-                          leading: const Icon(
-                            Icons.search,
-                            color: AppColors.primaryTerracotta,
-                          ),
+                          hintText: l10n.searchHint,
+                          leading: Icon(Icons.search, color: colors.primary),
                           trailing: [
                             if (_searchController.text.isNotEmpty)
                               IconButton(
-                                tooltip: 'Bersihkan kata kunci',
+                                tooltip: l10n.clearSearchTooltip,
                                 icon: const Icon(Icons.close),
                                 onPressed: () {
                                   _searchController.clear();
@@ -97,7 +95,7 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
                                 },
                               ),
                             IconButton(
-                              tooltip: 'Cari resep',
+                              tooltip: l10n.searchButtonTooltip,
                               icon: const Icon(Icons.arrow_forward),
                               onPressed: () =>
                                   _viewModel.search(_searchController.text),
@@ -109,11 +107,11 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
 
                         final areaDropdown = DropdownButtonFormField<String>(
                           initialValue: _viewModel.selectedArea,
-                          decoration: const InputDecoration(
-                            labelText: 'Asal masakan',
+                          decoration: InputDecoration(
+                            labelText: l10n.cuisineOriginLabel,
                             prefixIcon: Icon(
                               Icons.public,
-                              color: AppColors.primaryTerracotta,
+                              color: colors.primary,
                             ),
                             isDense: true,
                           ),
@@ -156,10 +154,10 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
                                     spacing: 8,
                                     runSpacing: 6,
                                     children: [
-                                      for (final option in const {
-                                        'semua': 'Semua',
-                                        'ringan': 'Makanan ringan',
-                                        'berat': 'Makanan berat',
+                                      for (final option in {
+                                        'semua': l10n.filterAll,
+                                        'ringan': l10n.filterSnack,
+                                        'berat': l10n.filterMain,
                                       }.entries)
                                         ChoiceChip(
                                           label: Text(option.value),
@@ -179,17 +177,15 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.cardSurface,
+                                      color: colors.surfaceContainerHighest,
                                       borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
-                                        color: AppColors.border,
-                                      ),
+                                      border: Border.all(color: colors.outline),
                                     ),
                                     child: Text(
-                                      '${_viewModel.recipes.length} resep',
+                                      l10n.recipeCount(_viewModel.recipes.length),
                                       style: theme.textTheme.labelMedium
                                           ?.copyWith(
-                                            color: AppColors.textSecondary,
+                                            color: colors.onSurfaceVariant,
                                             fontWeight: FontWeight.w700,
                                           ),
                                     ),
@@ -211,7 +207,7 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
                                         child: FilterChip(
                                           label: Text(
                                             island == 'semua'
-                                                ? 'Semua daerah'
+                                                ? l10n.filterAllRegions
                                                 : island,
                                           ),
                                           selected:
@@ -240,14 +236,13 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
                             action: TextButton(
                               onPressed: () =>
                                   _viewModel.search(_searchController.text),
-                              child: const Text('Coba lagi'),
+                              child: Text(l10n.retryButton),
                             ),
                           )
                         : _viewModel.recipes.isEmpty
-                        ? const MessageState(
+                        ? MessageState(
                             icon: Icons.restaurant,
-                            message:
-                                'Resep belum ditemukan. Coba kata kunci atau filter lain.',
+                            message: l10n.recipesEmptyMessage,
                           )
                         : LayoutBuilder(
                             builder: (context, constraints) {

@@ -1,0 +1,234 @@
+{
+  "@@locale": "en",
+  "appTitle": "ResepKu",
+  "appSubtitle": "Home-style Indonesian & global recipe inspiration",
+
+  "navRecipes": "Recipes",
+  "navFavorites": "Favorites",
+  "navPlanner": "Planner",
+  "navShopping": "Shopping",
+  "navProfile": "Profile",
+
+  "settingsTitle": "Profile & Settings",
+  "accountInfoTitle": "Account Info",
+  "guestUserTitle": "Guest Mode",
+  "guestUserSubtitle": "Sign in to unlock recipe details, favorites, meal planner, and shopping list.",
+  "accountStatusLabel": "Status",
+  "guestStatusValue": "Not signed in (Guest)",
+  "signedInStatusValue": "Signed in",
+  "logoutButton": "Sign Out",
+  "logoutConfirmTitle": "Sign out of account?",
+  "logoutConfirmMessage": "Your current session will be cleared. You can sign back in anytime.",
+  "logoutSuccessMessage": "Successfully signed out.",
+  "guestLogoutNotice": "You are currently in guest mode and not signed in yet.",
+
+  "languageSectionTitle": "Language",
+  "languageSubtitle": "Choose the display language for the app",
+  "languageIndonesian": "Indonesian",
+  "languageEnglish": "English",
+
+  "themeSectionTitle": "Appearance Theme",
+  "themeSubtitle": "Customize light, dark, or system theme",
+  "themeSystem": "Follow System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+
+  "appInfoTitle": "About App",
+  "appInfoDescription": "ResepKu helps you search recipes, plan weekly meals, and generate automatic shopping lists.",
+  "appVersionLabel": "Version {version}",
+  "@appVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+
+  "retryButton": "Try again",
+  "reloadButton": "Reload",
+  "cancelButton": "Cancel",
+  "saveButton": "Save",
+  "addButton": "Add",
+  "deleteButton": "Delete",
+  "closeButton": "Close",
+
+  "errorNoInternet": "No internet connection. Please check your network and try again.",
+  "errorQuotaExceeded": "API request quota exceeded. Please try again later or use cached recipes.",
+  "errorEmptyData": "No data available to display.",
+  "errorInvalidInput": "Invalid input. Please check your entry and try again.",
+
+  "searchHint": "Search recipes (e.g. rendang, papeda, soto, sushi)…",
+  "clearSearchTooltip": "Clear keywords",
+  "searchButtonTooltip": "Search recipes",
+  "cuisineOriginLabel": "Cuisine origin",
+  "filterAll": "All",
+  "filterSnack": "Light meals",
+  "filterMain": "Main meals",
+  "filterAllRegions": "All regions",
+  "recipeCount": "{count} recipes",
+  "@recipeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipesEmptyMessage": "No recipes found. Try another keyword or filter.",
+
+  "favoritesTitle": "Favorite Recipes",
+  "favoritesEmptyMessage": "Favorite recipes you save to SQLite will automatically appear here.",
+
+  "ingredientCount": "{count} ingredients",
+  "@ingredientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewIngredientsHint": "View ingredient details",
+
+  "plannerTitle": "Weekly Meal Planner",
+  "plannerToday": "Today",
+  "plannerPickDateTooltip": "Pick a date on calendar",
+  "plannerPrevWeekTooltip": "Previous week",
+  "plannerNextWeekTooltip": "Next week",
+  "plannerScheduledCount": "{count} meals scheduled this week",
+  "@plannerScheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerEmptySlotSubtitle": "Tap to pick a recipe from API or Favorites",
+  "plannerChangeMealTooltip": "Change meal schedule",
+  "plannerRemoveMealTooltip": "Remove meal schedule",
+  "plannerTodayShoppingButton": "Today's Shopping",
+  "plannerWeekShoppingButton": "Generate Shopping List from Meal Planner",
+  "plannerCookingNotesTitle": "Cooking Notes",
+  "plannerCookingNotesHint": "Example: marinate chicken the night before, prepare fresh coconut milk…",
+  "plannerScopeWeek": "this week's Meal Planner",
+  "plannerScopeToday": "today's menu",
+  "plannerShoppingAllExist": "All ingredients from {scope} are already in the Shopping List.",
+  "@plannerShoppingAllExist": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerShoppingAdded": "{count} ingredients from {scope} added to the Shopping List.",
+  "@plannerShoppingAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerPickerTitle": "Choose Recipe for Schedule",
+  "plannerPickerTabApi": "API & Indonesian",
+  "plannerPickerTabFavorites": "Favorite Recipes",
+  "plannerPickerSearchHint": "Search API or Indonesian recipes…",
+  "plannerPickerSearchFailed": "Recipe search failed. Please try again.",
+  "plannerPickerEmptyApi": "Recipes not found.",
+  "plannerPickerEmptyFavorites": "No favorite recipes saved in SQLite yet.",
+
+  "shoppingTitle": "Automatic Shopping List",
+  "shoppingDeleteChecked": "Delete checked",
+  "shoppingClearAllTooltip": "Clear all",
+  "shoppingAddIngredient": "Add Ingredient",
+  "shoppingEmptyMessage": "Shopping list is empty. Extract ingredients automatically from Recipe Detail or Meal Planner, or tap \"Add Ingredient\".",
+  "shoppingAddDialogTitle": "Add Manual Ingredient",
+  "shoppingIngredientNameLabel": "Ingredient name",
+  "shoppingIngredientNameHint": "Example: Cooking oil",
+  "shoppingMeasureLabel": "Amount / unit (optional)",
+  "shoppingMeasureHint": "Example: 1 liter",
+  "shoppingClearDialogTitle": "Clear shopping list?",
+  "shoppingClearDialogMessage": "All ingredients in the shopping list will be deleted from SQLite.",
+  "shoppingClearAllConfirm": "Delete all",
+  "shoppingAllPurchased": "All ingredients purchased!",
+  "shoppingRemainingCount": "{count} ingredients left to buy",
+  "@shoppingRemainingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingCheckedSummary": "{checked} of {total} items checked",
+  "@shoppingCheckedSummary": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingForRecipe": "For: {recipes}",
+  "@shoppingForRecipe": {
+    "placeholders": {
+      "recipes": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingDeleteItemTooltip": "Delete item",
+
+  "detailIngredientsTitle": "Ingredients ({count})",
+  "@detailIngredientsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailAddToShoppingButton": "+ Add to Shopping List",
+  "detailNoIngredients": "Ingredients list is not available yet.",
+  "detailStepsTitle": "Cooking Steps",
+  "detailNoInstructions": "Cooking instructions are not available yet.",
+  "detailRemoveFavoriteTooltip": "Remove from favorites",
+  "detailSaveFavoriteTooltip": "Save to favorites",
+  "detailSavedFavoriteLabel": "Saved in Favorites",
+  "detailSaveFavoriteLabel": "Save to Favorites (SQLite)",
+  "detailScheduleButton": "Schedule to Meal Planner",
+  "detailFavoriteAddedSnack": "Recipe saved to Favorites (SQLite).",
+  "detailFavoriteRemovedSnack": "Recipe removed from Favorites.",
+  "detailShoppingAllExistSnack": "All ingredients from this recipe are already in the Shopping List.",
+  "detailShoppingAddedSnack": "{count} ingredients added to the Shopping List.",
+  "@detailShoppingAddedSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailScheduleDialogTitle": "Schedule to Meal Planner",
+  "detailPickDayLabel": "Select Day (Mon – Sun)",
+  "detailOtherDateLabel": "Other date: {date}",
+  "@detailOtherDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detailMealTimeLabel": "Meal Time",
+  "detailSaveScheduleButton": "Save Schedule",
+  "detailScheduledSnack": "Scheduled for {slot} ({date}).",
+  "@detailScheduledSnack": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
+}

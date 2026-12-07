@@ -34,6 +34,7 @@ class MealPlannerViewModel extends ChangeNotifier {
   Map<String, List<MealPlanModel>> _weekPlans = {};
   String _currentNote = '';
   bool _loading = true;
+  bool _generatingShopping = false;
   String? _error;
 
   DateTime get selectedDay => _selectedDay;
@@ -41,6 +42,7 @@ class MealPlannerViewModel extends ChangeNotifier {
   Map<String, List<MealPlanModel>> get weekPlans => _weekPlans;
   String get currentNote => _currentNote;
   bool get loading => _loading;
+  bool get generatingShopping => _generatingShopping;
   String? get error => _error;
 
   List<MealPlanModel> get selectedDayPlans =>
@@ -108,6 +110,19 @@ class MealPlannerViewModel extends ChangeNotifier {
 
   Future<int> syncWeekToShoppingList() =>
       _shoppingRepo.generateFromMealPlans(allWeekPlans);
+
+  Future<int> generateShoppingList({required bool weekly}) async {
+    _generatingShopping = true;
+    notifyListeners();
+    try {
+      return await _shoppingRepo.generateFromMealPlans(
+        weekly ? allWeekPlans : selectedDayPlans,
+      );
+    } finally {
+      _generatingShopping = false;
+      notifyListeners();
+    }
+  }
 
   @override
   void dispose() {

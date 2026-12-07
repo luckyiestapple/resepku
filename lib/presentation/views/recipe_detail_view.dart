@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/utils/recipe_labels.dart';
 import '../../data/models/recipe_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../viewmodels/meal_planner_viewmodel.dart';
 import '../viewmodels/recipe_detail_viewmodel.dart';
 import '../widgets/recipe_image.dart';
 
-/// Cookpad-inspired Recipe Detail View showing a large food photo on top,
-/// recipe title, category/origin, ingredients with `+ Tambah ke Daftar Belanja`,
-/// numbered cooking steps, and bottom actions for Favorites & Meal Planner.
+/// Theme-adaptive Recipe Detail View showing photo, metadata, ingredients,
+/// cooking steps, and actions for Favorites & Meal Planner.
 class RecipeDetailView extends StatefulWidget {
   const RecipeDetailView({super.key, required this.recipe});
 
@@ -36,6 +35,7 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
   }
 
   Future<void> _handleAddShopping() async {
+    final l10n = AppLocalizations.of(context)!;
     final addedCount = await _viewModel.addToShoppingList();
     if (!mounted) return;
     final hasIngredients = _viewModel.recipe.ingredients.isNotEmpty;
@@ -43,30 +43,32 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
       SnackBar(
         content: Text(
           !hasIngredients
-              ? 'Daftar bahan resep ini belum tersedia.'
+              ? l10n.detailNoIngredients
               : addedCount == 0
-              ? 'Semua bahan resep ini sudah ada di Daftar Belanja.'
-              : '$addedCount bahan ditambahkan ke Daftar Belanja.',
+              ? l10n.detailShoppingAllExistSnack
+              : l10n.detailShoppingAddedSnack(addedCount),
         ),
       ),
     );
   }
 
   Future<void> _handleToggleFavorite() async {
+    final l10n = AppLocalizations.of(context)!;
     final saved = await _viewModel.toggleFavorite();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           saved
-              ? 'Resep disimpan ke Favorit (SQLite).'
-              : 'Resep dihapus dari Favorit.',
+              ? l10n.detailFavoriteAddedSnack
+              : l10n.detailFavoriteRemovedSnack,
         ),
       ),
     );
   }
 
   Future<void> _handleScheduleMealPlan() async {
+    final l10n = AppLocalizations.of(context)!;
     var selectedDate = dateOnly(DateTime.now());
     var selectedSlot = MealPlannerViewModel.mealSlots[1];
     final weekStart = mondayOfWeek(selectedDate);
@@ -75,8 +77,7 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppColors.background,
-          title: const Text('Jadwalkan ke Meal Planner'),
+          title: Text(l10n.detailScheduleDialogTitle),
           content: SizedBox(
             width: 400,
             child: Column(
@@ -90,9 +91,9 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Pilih Hari (Senin – Minggu)',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                Text(
+                  l10n.detailPickDayLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -125,14 +126,16 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                     },
                     icon: const Icon(Icons.calendar_today, size: 16),
                     label: Text(
-                      'Tanggal lain: ${formatIndonesianDate(selectedDate)}',
+                      l10n.detailOtherDateLabel(
+                        formatIndonesianDate(selectedDate),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Waktu Makan',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                Text(
+                  l10n.detailMealTimeLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -153,11 +156,11 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Batal'),
+              child: Text(l10n.cancelButton),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Simpan Jadwal'),
+              child: Text(l10n.detailSaveScheduleButton),
             ),
           ],
         ),
@@ -170,20 +173,24 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Dijadwalkan ke $selectedSlot (${formatIndonesianDate(selectedDate)}).',
+          l10n.detailScheduledSnack(
+            selectedSlot,
+            formatIndonesianDate(selectedDate),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildHeaderMeta(ThemeData theme, RecipeModel recipe) {
+    final colors = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           recipe.name,
           style: theme.textTheme.headlineSmall?.copyWith(
-            color: AppColors.textPrimary,
+            color: colors.onSurface,
             fontWeight: FontWeight.w800,
             height: 1.25,
           ),
@@ -197,10 +204,7 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
               icon: Icons.category_outlined,
               label: categoryLabel(recipe.category),
             ),
-            _SoftTag(
-              icon: Icons.public,
-              label: areaLabel(recipe.area),
-            ),
+            _SoftTag(icon: Icons.public, label: areaLabel(recipe.area)),
             if (recipe.region.isNotEmpty)
               _SoftTag(
                 icon: Icons.location_on_outlined,
@@ -213,7 +217,12 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
     );
   }
 
-  Widget _buildIngredientsSection(ThemeData theme, RecipeModel recipe) {
+  Widget _buildIngredientsSection(
+    AppLocalizations l10n,
+    ThemeData theme,
+    RecipeModel recipe,
+  ) {
+    final colors = theme.colorScheme;
     final ingredients = recipe.ingredients;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,24 +234,24 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              'Bahan-bahan (${ingredients.length})',
+              l10n.detailIngredientsTitle(ingredients.length),
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: colors.onSurface,
               ),
             ),
             FilledButton.icon(
               onPressed: _handleAddShopping,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.accentSage,
-                foregroundColor: Colors.white,
+                backgroundColor: colors.secondary,
+                foregroundColor: colors.onSecondary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,
                 ),
               ),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('+ Tambah ke Daftar Belanja'),
+              label: Text(l10n.detailAddToShoppingButton),
             ),
           ],
         ),
@@ -255,10 +264,10 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
             ),
           )
         else if (ingredients.isEmpty)
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Daftar bahan belum tersedia.'),
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.detailNoIngredients),
             ),
           )
         else
@@ -268,22 +277,22 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                 for (var i = 0; i < ingredients.length; i++) ...[
                   if (i > 0) const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.circle,
                       size: 8,
-                      color: AppColors.primaryTerracotta,
+                      color: colors.primary,
                     ),
                     title: Text(
                       ingredients[i].ingredient,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: colors.onSurface,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     trailing: Text(
                       ingredients[i].measure,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -296,16 +305,21 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
     );
   }
 
-  Widget _buildStepsSection(ThemeData theme, RecipeModel recipe) {
+  Widget _buildStepsSection(
+    AppLocalizations l10n,
+    ThemeData theme,
+    RecipeModel recipe,
+  ) {
+    final colors = theme.colorScheme;
     final steps = recipe.cookingSteps;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Langkah Memasak',
+          l10n.detailStepsTitle,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: colors.onSurface,
           ),
         ),
         const SizedBox(height: 12),
@@ -317,10 +331,10 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
             ),
           )
         else if (steps.isEmpty)
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Instruksi memasak belum tersedia.'),
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.detailNoInstructions),
             ),
           )
         else
@@ -339,8 +353,8 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                       children: [
                         CircleAvatar(
                           radius: 14,
-                          backgroundColor: AppColors.primaryTerracotta,
-                          foregroundColor: Colors.white,
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
                           child: Text(
                             '${index + 1}',
                             style: const TextStyle(
@@ -353,8 +367,8 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                         Expanded(
                           child: Text(
                             steps[index],
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: colors.onSurface,
                               height: 1.6,
                               fontSize: 15,
                             ),
@@ -373,7 +387,9 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, _) {
@@ -388,16 +404,16 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
             actions: [
               IconButton(
                 tooltip: _viewModel.isFavorite
-                    ? 'Hapus dari favorit'
-                    : 'Simpan ke favorit',
+                    ? l10n.detailRemoveFavoriteTooltip
+                    : l10n.detailSaveFavoriteTooltip,
                 onPressed: _handleToggleFavorite,
                 icon: Icon(
                   _viewModel.isFavorite
                       ? Icons.favorite
                       : Icons.favorite_border,
                   color: _viewModel.isFavorite
-                      ? AppColors.primaryTerracotta
-                      : AppColors.textPrimary,
+                      ? colors.primary
+                      : colors.onSurface,
                 ),
               ),
             ],
@@ -464,6 +480,7 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                                   Expanded(
                                     flex: 5,
                                     child: _buildIngredientsSection(
+                                      l10n,
                                       theme,
                                       recipe,
                                     ),
@@ -471,16 +488,24 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                                   const SizedBox(width: 20),
                                   Expanded(
                                     flex: 6,
-                                    child: _buildStepsSection(theme, recipe),
+                                    child: _buildStepsSection(
+                                      l10n,
+                                      theme,
+                                      recipe,
+                                    ),
                                   ),
                                 ],
                               )
                             : Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  _buildIngredientsSection(theme, recipe),
+                                  _buildIngredientsSection(
+                                    l10n,
+                                    theme,
+                                    recipe,
+                                  ),
                                   const SizedBox(height: 24),
-                                  _buildStepsSection(theme, recipe),
+                                  _buildStepsSection(l10n, theme, recipe),
                                 ],
                               ),
                       ),
@@ -491,9 +516,9 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
             },
           ),
           bottomNavigationBar: Container(
-            decoration: const BoxDecoration(
-              color: AppColors.cardSurface,
-              border: Border(top: BorderSide(color: AppColors.border)),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest,
+              border: Border(top: BorderSide(color: colors.outline)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: SafeArea(
@@ -512,13 +537,13 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                                 ? Icons.favorite
                                 : Icons.favorite_border,
                             color: _viewModel.isFavorite
-                                ? AppColors.primaryTerracotta
-                                : AppColors.textPrimary,
+                                ? colors.primary
+                                : colors.onSurface,
                           ),
                           label: Text(
                             _viewModel.isFavorite
-                                ? 'Tersimpan di Favorit'
-                                : 'Simpan ke Favorit (SQLite)',
+                                ? l10n.detailSavedFavoriteLabel
+                                : l10n.detailSaveFavoriteLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -529,8 +554,8 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
                         child: FilledButton.icon(
                           onPressed: _handleScheduleMealPlan,
                           icon: const Icon(Icons.calendar_month),
-                          label: const Text(
-                            'Jadwalkan ke Meal Planner',
+                          label: Text(
+                            l10n.detailScheduleButton,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -561,14 +586,15 @@ class _SoftTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: sageTone
-            ? AppColors.accentSage.withValues(alpha: 0.22)
-            : AppColors.cardSurface,
+            ? colors.secondaryContainer
+            : colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.outline),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -576,15 +602,13 @@ class _SoftTag extends StatelessWidget {
           Icon(
             icon,
             size: 16,
-            color: sageTone
-                ? const Color(0xFF425B47)
-                : AppColors.primaryTerracotta,
+            color: sageTone ? colors.onSecondaryContainer : colors.primary,
           ),
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: sageTone ? colors.onSecondaryContainer : colors.onSurface,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),

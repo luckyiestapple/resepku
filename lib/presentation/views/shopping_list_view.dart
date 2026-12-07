@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../viewmodels/shopping_list_viewmodel.dart';
 import '../widgets/message_state.dart';
 
 /// Displays the SQLite-backed Shopping List with strikethrough checkboxes,
-/// manual ingredient entry, checked-item cleanup, and smart grouping.
+/// manual ingredient entry, and purchased-item cleanup.
 class ShoppingListView extends StatefulWidget {
   const ShoppingListView({super.key});
 
@@ -29,14 +29,14 @@ class _ShoppingListViewState extends State<ShoppingListView> {
   }
 
   Future<void> _showAddManualDialog() async {
+    final l10n = AppLocalizations.of(context)!;
     final ingredientController = TextEditingController();
     final measureController = TextEditingController();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.background,
-        title: const Text('Tambah Bahan Manual'),
+        title: Text(l10n.shoppingAddDialogTitle),
         content: SizedBox(
           width: 360,
           child: Column(
@@ -46,17 +46,17 @@ class _ShoppingListViewState extends State<ShoppingListView> {
                 controller: ingredientController,
                 autofocus: true,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Nama bahan',
-                  hintText: 'Contoh: Minyak goreng',
+                decoration: InputDecoration(
+                  labelText: l10n.shoppingIngredientNameLabel,
+                  hintText: l10n.shoppingIngredientNameHint,
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: measureController,
-                decoration: const InputDecoration(
-                  labelText: 'Takaran / jumlah (opsional)',
-                  hintText: 'Contoh: 1 liter',
+                decoration: InputDecoration(
+                  labelText: l10n.shoppingMeasureLabel,
+                  hintText: l10n.shoppingMeasureHint,
                 ),
                 onSubmitted: (_) => Navigator.pop(dialogContext, true),
               ),
@@ -66,11 +66,11 @@ class _ShoppingListViewState extends State<ShoppingListView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: Text(l10n.cancelButton),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Tambah'),
+            child: Text(l10n.addButton),
           ),
         ],
       ),
@@ -81,28 +81,33 @@ class _ShoppingListViewState extends State<ShoppingListView> {
     ingredientController.dispose();
     measureController.dispose();
 
-    if (confirmed == true && name.isNotEmpty) {
+    if (confirmed == true) {
+      if (name.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.errorInvalidInput)));
+        return;
+      }
       await _viewModel.addManualItem(name, measure);
     }
   }
 
   Future<void> _confirmClearAll() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.background,
-        title: const Text('Kosongkan daftar belanja?'),
-        content: const Text(
-          'Semua bahan yang ada di daftar belanja akan dihapus dari SQLite.',
-        ),
+        title: Text(l10n.shoppingClearDialogTitle),
+        content: Text(l10n.shoppingClearDialogMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: Text(l10n.cancelButton),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Hapus semua'),
+            child: Text(l10n.shoppingClearAllConfirm),
           ),
         ],
       ),
@@ -114,30 +119,28 @@ class _ShoppingListViewState extends State<ShoppingListView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, _) {
-        final grouped = _viewModel.groupSimilar
-            ? _viewModel.groupedItems
-            : const <GroupedShoppingItem>[];
-
         return Scaffold(
           appBar: AppBar(
-            title: const Text(
-              'Daftar Belanja Otomatis',
-              style: TextStyle(fontWeight: FontWeight.w800),
+            title: Text(
+              l10n.shoppingTitle,
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             actions: [
               if (_viewModel.checkedCount > 0)
                 TextButton.icon(
                   onPressed: _viewModel.deleteCheckedItems,
                   icon: const Icon(Icons.delete_sweep, size: 18),
-                  label: const Text('Hapus dibeli'),
+                  label: Text(l10n.shoppingDeleteChecked),
                 ),
               if (_viewModel.items.isNotEmpty)
                 IconButton(
-                  tooltip: 'Kosongkan semua',
+                  tooltip: l10n.shoppingClearAllTooltip,
                   onPressed: _confirmClearAll,
                   icon: const Icon(Icons.clear_all),
                 ),
@@ -146,15 +149,14 @@ class _ShoppingListViewState extends State<ShoppingListView> {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: _showAddManualDialog,
             icon: const Icon(Icons.add),
-            label: const Text('Tambah Bahan'),
+            label: Text(l10n.shoppingAddIngredient),
           ),
           body: _viewModel.loading
               ? const Center(child: CircularProgressIndicator())
               : _viewModel.items.isEmpty
-              ? const MessageState(
+              ? MessageState(
                   icon: Icons.shopping_basket_outlined,
-                  message:
-                      'Daftar belanja masih kosong. Ekstrak bahan otomatis dari Detail Resep atau Meal Planner, atau tekan "Tambah Bahan".',
+                  message: l10n.shoppingEmptyMessage,
                 )
               : Align(
                   alignment: Alignment.topCenter,
@@ -170,44 +172,27 @@ class _ShoppingListViewState extends State<ShoppingListView> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Wrap(
-                                    spacing: 12,
-                                    runSpacing: 8,
-                                    alignment: WrapAlignment.spaceBetween,
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            _viewModel.remainingCount == 0
-                                                ? 'Semua bahan sudah dibeli!'
-                                                : '${_viewModel.remainingCount} bahan belum dibeli',
-                                            style: theme.textTheme.titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppColors.textPrimary,
-                                                ),
+                                  Text(
+                                    _viewModel.remainingCount == 0
+                                        ? l10n.shoppingAllPurchased
+                                        : l10n.shoppingRemainingCount(
+                                            _viewModel.remainingCount,
                                           ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            '${_viewModel.checkedCount} dari ${_viewModel.totalCount} item sudah dicentang',
-                                            style: theme.textTheme.bodySmall
-                                                ?.copyWith(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                      FilterChip(
-                                        label: const Text('Gabung bahan'),
-                                        selected: _viewModel.groupSimilar,
-                                        onSelected: _viewModel.setGroupSimilar,
-                                      ),
-                                    ],
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: colors.onSurface,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.shoppingCheckedSummary(
+                                      _viewModel.checkedCount,
+                                      _viewModel.totalCount,
+                                    ),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
                                   ),
                                   const SizedBox(height: 12),
                                   ClipRRect(
@@ -218,8 +203,8 @@ class _ShoppingListViewState extends State<ShoppingListView> {
                                           : _viewModel.checkedCount /
                                                 _viewModel.totalCount,
                                       minHeight: 7,
-                                      backgroundColor: AppColors.border,
-                                      color: AppColors.accentSage,
+                                      backgroundColor: colors.outline,
+                                      color: colors.secondary,
                                     ),
                                   ),
                                 ],
@@ -230,81 +215,42 @@ class _ShoppingListViewState extends State<ShoppingListView> {
                         Expanded(
                           child: ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 92),
-                            itemCount: _viewModel.groupSimilar
-                                ? grouped.length
-                                : _viewModel.items.length,
+                            itemCount: _viewModel.items.length,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 8),
                             itemBuilder: (_, index) {
-                              if (_viewModel.groupSimilar) {
-                                final group = grouped[index];
-                                final measuresText = group.measures.join(' + ');
-                                final recipesText = group.recipes.join(', ');
-                                return Card(
-                                  child: CheckboxListTile(
-                                    activeColor: AppColors.accentSage,
-                                    value: group.allChecked,
-                                    onChanged: (value) => _viewModel
-                                        .toggleGroup(group, value ?? false),
-                                    title: Text(
-                                      measuresText.isEmpty
-                                          ? group.displayName
-                                          : '${group.displayName}  •  $measuresText',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: group.allChecked
-                                            ? AppColors.textSecondary
-                                            : AppColors.textPrimary,
-                                        decoration: group.allChecked
-                                            ? TextDecoration.lineThrough
-                                            : null,
-                                      ),
-                                    ),
-                                    subtitle: Text(
-                                      'Untuk: $recipesText',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                    secondary: IconButton(
-                                      tooltip: 'Hapus bahan',
-                                      icon: const Icon(Icons.close),
-                                      onPressed: () =>
-                                          _viewModel.deleteGroup(group),
-                                    ),
-                                  ),
-                                );
-                              }
-
                               final item = _viewModel.items[index];
                               return Card(
                                 child: CheckboxListTile(
-                                  activeColor: AppColors.accentSage,
+                                  activeColor: colors.secondary,
                                   value: item.isChecked,
                                   onChanged: (_) => _viewModel.toggleItem(item),
                                   title: Text(
-                                    '${item.ingredient}  ${item.measure}'
-                                        .trim(),
+                                    item.displayTitle,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       color: item.isChecked
-                                          ? AppColors.textSecondary
-                                          : AppColors.textPrimary,
+                                          ? colors.onSurfaceVariant
+                                          : colors.onSurface,
                                       decoration: item.isChecked
                                           ? TextDecoration.lineThrough
                                           : null,
                                     ),
                                   ),
-                                  subtitle: Text(
-                                    'Untuk: ${item.recipeName}',
-                                    style: const TextStyle(
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
+                                  subtitle: item.usedInRecipes.isEmpty
+                                      ? null
+                                      : Text(
+                                          l10n.shoppingForRecipe(
+                                            item.usedInRecipes,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: colors.onSurfaceVariant,
+                                          ),
+                                        ),
                                   secondary: IconButton(
-                                    tooltip: 'Hapus item',
+                                    tooltip: l10n.shoppingDeleteItemTooltip,
                                     icon: const Icon(Icons.close),
                                     onPressed: () =>
                                         _viewModel.deleteItem(item.id),

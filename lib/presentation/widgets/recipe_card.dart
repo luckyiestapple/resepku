@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/utils/recipe_labels.dart';
 import '../../data/models/recipe_model.dart';
+import '../../l10n/app_localizations.dart';
 import '../views/recipe_detail_view.dart';
 import 'recipe_image.dart';
 
-/// Cookpad-inspired oatmeal recipe summary card (`#F4EFE6`) with crisp `#E8E0D5` border.
+/// Theme-adaptive recipe summary card with crisp border.
 class RecipeCard extends StatelessWidget {
   const RecipeCard({super.key, required this.recipe});
 
@@ -14,10 +14,17 @@ class RecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final area = areaLabel(recipe.area);
     final origin = recipe.region.isNotEmpty ? '$area (${recipe.region})' : area;
     final category = categoryLabel(recipe.category);
+
+    final badgeText = recipe.ingredients.isEmpty
+        ? (l10n?.viewIngredientsHint ?? 'Lihat detail bahan')
+        : (l10n?.ingredientCount(recipe.ingredients.length) ??
+              '${recipe.ingredients.length} bahan');
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -51,7 +58,7 @@ class RecipeCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleMedium?.copyWith(
-                              color: AppColors.textPrimary,
+                              color: colors.onSurface,
                               fontWeight: FontWeight.w700,
                               height: 1.25,
                             ),
@@ -62,7 +69,7 @@ class RecipeCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -73,15 +80,13 @@ class RecipeCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.accentSage.withValues(alpha: 0.22),
+                          color: colors.secondaryContainer,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          recipe.ingredients.isEmpty
-                              ? 'Lihat detail bahan'
-                              : '${recipe.ingredients.length} bahan',
+                          badgeText,
                           style: theme.textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF425B47),
+                            color: colors.onSecondaryContainer,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -90,11 +95,11 @@ class RecipeCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(right: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
                 child: Icon(
                   Icons.chevron_right,
-                  color: AppColors.textSecondary,
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ],

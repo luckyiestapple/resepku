@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../viewmodels/favorites_viewmodel.dart';
 import '../widgets/message_state.dart';
 import '../widgets/recipe_card.dart';
@@ -29,23 +30,23 @@ class _FavoritesViewState extends State<FavoritesView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text(
-              'Resep Favorit',
-              style: TextStyle(fontWeight: FontWeight.w800),
+            title: Text(
+              l10n.favoritesTitle,
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
           body: _viewModel.loading
               ? const Center(child: CircularProgressIndicator())
               : _viewModel.favorites.isEmpty
-              ? const MessageState(
+              ? MessageState(
                   icon: Icons.favorite_border,
-                  message:
-                      'Resep favorit yang kamu simpan ke SQLite akan muncul otomatis di sini.',
+                  message: l10n.favoritesEmptyMessage,
                 )
               : LayoutBuilder(
                   builder: (context, constraints) {

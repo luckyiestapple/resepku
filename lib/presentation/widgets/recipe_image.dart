@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../data/datasources/local/indonesian_recipes_data.dart';
 
 /// Displays a recipe photo from bundled local assets or network URLs,
@@ -33,21 +32,24 @@ class RecipeImage extends StatelessWidget {
     return '';
   }
 
-  Widget _placeholder() => Container(
-    width: width,
-    height: height,
-    color: AppColors.softHighlight,
-    child: Icon(
-      Icons.restaurant,
-      size: placeholderIconSize,
-      color: AppColors.primaryTerracotta,
-    ),
-  );
+  Widget _placeholder(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: width,
+      height: height,
+      color: colors.primaryContainer.withValues(alpha: 0.45),
+      child: Icon(
+        Icons.restaurant,
+        size: placeholderIconSize,
+        color: colors.primary,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final source = _resolveSource();
-    if (source.isEmpty) return _placeholder();
+    if (source.isEmpty) return _placeholder(context);
 
     if (source.startsWith('assets/')) {
       return Image.asset(
@@ -55,7 +57,7 @@ class RecipeImage extends StatelessWidget {
         width: width,
         height: height,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _placeholder(),
+        errorBuilder: (_, _, _) => _placeholder(context),
       );
     }
 
@@ -64,7 +66,7 @@ class RecipeImage extends StatelessWidget {
       width: width,
       height: height,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => _placeholder(),
+      errorBuilder: (_, _, _) => _placeholder(context),
     );
   }
 }

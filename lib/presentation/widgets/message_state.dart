@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
-
-/// Friendly empty/error state presentation using the Warm Soft Tone palette.
+/// Friendly empty/error state presentation using active theme colors.
 class MessageState extends StatelessWidget {
   const MessageState({
     super.key,
@@ -18,6 +16,7 @@ class MessageState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -28,26 +27,19 @@ class MessageState extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 34,
-                backgroundColor: AppColors.cardSurface,
-                child: Icon(
-                  icon,
-                  size: 32,
-                  color: AppColors.primaryTerracotta,
-                ),
+                backgroundColor: colors.surfaceContainerHighest,
+                child: Icon(icon, size: 32, color: colors.primary),
               ),
               const SizedBox(height: 16),
               Text(
                 message,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: colors.onSurfaceVariant,
                   height: 1.5,
                 ),
               ),
-              if (action != null) ...[
-                const SizedBox(height: 12),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(height: 12), action!],
             ],
           ),
         ),
