@@ -55,7 +55,7 @@ String categoryLabel(String category) =>
     const {
       'Beef': 'Daging sapi',
       'Chicken': 'Ayam',
-      'Dessert': 'Hidangan penutup',
+      'Dessert': 'Dessert',
       'Lamb': 'Daging domba',
       'Miscellaneous': 'Lainnya',
       'Pasta': 'Pasta',

@@ -179,11 +179,11 @@ const indonesianRecipes = <Map<String, dynamic>>[
   {
     'id': 'lokal_serabi',
     'name': 'Serabi Pandan',
-    'category': 'Camilan',
+    'category': 'Dessert',
     'area': 'Indonesian',
     'region': 'Jawa Barat',
     'island': 'Jawa',
-    'mealType': 'ringan',
+    'mealType': 'dessert',
     'thumb': 'assets/images/serabi.jpg',
     'ingredients': [
       {'ingredient': 'Tepung beras', 'measure': '200 g'},
@@ -199,11 +199,11 @@ const indonesianRecipes = <Map<String, dynamic>>[
   {
     'id': 'lokal_es_cendol',
     'name': 'Es Cendol',
-    'category': 'Minuman',
+    'category': 'Dessert',
     'area': 'Indonesian',
     'region': 'Jawa Barat',
     'island': 'Jawa',
-    'mealType': 'ringan',
+    'mealType': 'dessert',
     'thumb': 'assets/images/es_cendol.jpg',
     'ingredients': [
       {'ingredient': 'Cendol siap pakai', 'measure': '200 g'},

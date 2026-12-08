@@ -4,9 +4,10 @@ import '../../data/datasources/local/app_database.dart';
 import '../../data/models/recipe_model.dart';
 import '../../data/repositories/recipe_repository.dart';
 
-/// ViewModel synchronizing saved favorite recipes from the `recipes` SQLite table.
+/// ViewModel synchronizing per-user saved favorite recipes from SQLite.
 class FavoritesViewModel extends ChangeNotifier {
   FavoritesViewModel({
+    this._userId,
     RecipeRepository? repository,
     AppDatabase? database,
   }) : _repository = repository ?? RecipeRepository(),
@@ -17,14 +18,29 @@ class FavoritesViewModel extends ChangeNotifier {
   final RecipeRepository _repository;
   final AppDatabase _db;
 
+  int? _userId;
   List<RecipeModel> _favorites = const [];
   bool _loading = true;
 
   List<RecipeModel> get favorites => _favorites;
   bool get loading => _loading;
 
+  void setUserId(int? userId) {
+    if (_userId == userId) return;
+    _userId = userId;
+    loadFavorites();
+  }
+
   Future<void> loadFavorites() async {
-    _favorites = await _repository.getFavorites();
+    final userId = _userId;
+    if (userId == null) {
+      _favorites = const [];
+      _loading = false;
+      notifyListeners();
+      return;
+    }
+
+    _favorites = await _repository.getFavorites(userId: userId);
     _loading = false;
     notifyListeners();
   }

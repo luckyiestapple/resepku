@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/datasources/local/indonesian_recipes_data.dart';
 
-/// Displays a recipe photo from bundled local assets or network URLs,
-/// falling back gracefully to [recipeId] lookup and a soft icon placeholder.
+/// Displays a recipe photo from bundled local assets, falling back gracefully
+/// to [recipeId] lookup and an offline icon placeholder without external HTTP calls.
 class RecipeImage extends StatelessWidget {
   const RecipeImage({
     super.key,
@@ -49,19 +49,11 @@ class RecipeImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final source = _resolveSource();
-    if (source.isEmpty) return _placeholder(context);
-
-    if (source.startsWith('assets/')) {
-      return Image.asset(
-        source,
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _placeholder(context),
-      );
+    if (source.isEmpty || !source.startsWith('assets/')) {
+      return _placeholder(context);
     }
 
-    return Image.network(
+    return Image.asset(
       source,
       width: width,
       height: height,

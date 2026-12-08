@@ -1,49 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../providers/auth_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/theme_provider.dart';
 
 /// Profile & Settings screen providing language selection, theme mode switching,
-/// account information, and sign-out action.
-class ProfileSettingsScreen extends StatefulWidget {
+/// account information, and sign-in / sign-out actions.
+class ProfileSettingsScreen extends StatelessWidget {
   const ProfileSettingsScreen({super.key});
 
-  @override
-  State<ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
-}
-
-class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
-  String? _userName;
-  String? _userEmail;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadAccountPreview();
-  }
-
-  Future<void> _loadAccountPreview() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      _userName = prefs.getString('auth_user_name');
-      _userEmail = prefs.getString('auth_user_email');
-    });
-  }
-
-  Future<void> _handleLogout() async {
+  Future<void> _handleLogout(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
-    final isSignedIn =
-        (_userEmail != null && _userEmail!.trim().isNotEmpty) ||
-        (_userName != null && _userName!.trim().isNotEmpty);
+    final auth = context.read<AuthProvider>();
 
-    if (!isSignedIn) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.guestLogoutNotice)));
+    if (auth.isGuest) {
+      auth.openAuthScreen();
       return;
     }
 
@@ -65,16 +38,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       ),
     );
 
-    if (confirmed != true) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('auth_user_id');
-    await prefs.remove('auth_user_name');
-    await prefs.remove('auth_user_email');
-    if (!mounted) return;
-    setState(() {
-      _userName = null;
-      _userEmail = null;
-    });
+    if (confirmed != true || !context.mounted) return;
+    await auth.logout();
+    if (!context.mounted) return;
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.logoutSuccessMessage)));
@@ -87,10 +53,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     final colors = theme.colorScheme;
     final localeProvider = context.watch<LocaleProvider>();
     final themeProvider = context.watch<ThemeProvider>();
-
-    final isSignedIn =
-        (_userEmail != null && _userEmail!.trim().isNotEmpty) ||
-        (_userName != null && _userName!.trim().isNotEmpty);
+    final auth = context.watch<AuthProvider>();
+    final user = auth.currentUser;
 
     return Scaffold(
       appBar: AppBar(
@@ -120,7 +84,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             radius: 26,
                             backgroundColor: colors.primaryContainer,
                             child: Icon(
-                              isSignedIn
+                              auth.isLoggedIn
                                   ? Icons.person
                                   : Icons.person_outline,
                               size: 28,
@@ -133,8 +97,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isSignedIn
-                                      ? (_userName ?? _userEmail!)
+                                  user != null
+                                      ? user.name
                                       : l10n.guestUserTitle,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
@@ -142,14 +106,24 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  isSignedIn
-                                      ? (_userEmail ?? '')
+                                  user != null
+                                      ? '@${user.username}'
                                       : l10n.guestUserSubtitle,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                     height: 1.4,
                                   ),
                                 ),
+                                if (user != null && user.email.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    user.email,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -158,25 +132,39 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       const SizedBox(height: 14),
                       const Divider(height: 1),
                       const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 10,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             '${l10n.accountStatusLabel}: '
-                            '${isSignedIn ? l10n.signedInStatusValue : l10n.guestStatusValue}',
+                            '${auth.isLoggedIn ? l10n.signedInStatusValue : l10n.guestStatusValue}',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colors.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          OutlinedButton.icon(
-                            onPressed: _handleLogout,
-                            icon: Icon(Icons.logout, size: 18, color: colors.error),
-                            label: Text(
-                              l10n.logoutButton,
-                              style: TextStyle(color: colors.error),
+                          if (auth.isLoggedIn)
+                            OutlinedButton.icon(
+                              onPressed: () => _handleLogout(context),
+                              icon: Icon(
+                                Icons.logout,
+                                size: 18,
+                                color: colors.error,
+                              ),
+                              label: Text(
+                                l10n.logoutButton,
+                                style: TextStyle(color: colors.error),
+                              ),
+                            )
+                          else
+                            FilledButton.icon(
+                              onPressed: () => auth.openAuthScreen(),
+                              icon: const Icon(Icons.login, size: 18),
+                              label: Text(l10n.guestGoToLoginButton),
                             ),
-                          ),
                         ],
                       ),
                     ],

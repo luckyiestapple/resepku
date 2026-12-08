@@ -161,10 +161,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get filterAll => 'Semua';
 
   @override
-  String get filterSnack => 'Makanan ringan';
+  String get filterMain => 'Hidangan utama';
 
   @override
-  String get filterMain => 'Makanan berat';
+  String get filterSnack => 'Camilan';
+
+  @override
+  String get filterDessert => 'Dessert';
 
   @override
   String get filterAllRegions => 'Semua daerah';
@@ -215,7 +218,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get plannerEmptySlotSubtitle =>
-      'Ketuk untuk memilih resep dari API atau Favorit';
+      'Ketuk untuk memilih resep dari Katalog atau Favorit';
 
   @override
   String get plannerChangeMealTooltip => 'Ganti jadwal menu';
@@ -257,14 +260,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get plannerPickerTitle => 'Pilih Resep untuk Jadwal';
 
   @override
-  String get plannerPickerTabApi => 'Resep API & Nusantara';
+  String get plannerPickerTabApi => 'Katalog Resep';
 
   @override
   String get plannerPickerTabFavorites => 'Resep Favorit';
 
   @override
-  String get plannerPickerSearchHint =>
-      'Cari resep API atau masakan Nusantara…';
+  String get plannerPickerSearchHint => 'Cari resep Nusantara & mancanegara…';
 
   @override
   String get plannerPickerSearchFailed => 'Pencarian resep gagal. Coba lagi.';
@@ -290,7 +292,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get shoppingEmptyMessage =>
-      'Daftar belanja masih kosong. Ekstrak bahan otomatis dari Detail Resep atau Meal Planner, atau tekan \"Tambah Bahan\".';
+      'Daftar belanja masih kosong. Jadwalkan menu di Meal Planner agar bahan masuk otomatis, atau tekan \"Tambah Bahan\".';
 
   @override
   String get shoppingAddDialogTitle => 'Tambah Bahan Manual';
@@ -337,6 +339,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get shoppingDeleteItemTooltip => 'Hapus item';
+
+  @override
+  String get shoppingAutoResetSnack =>
+      'Semua bahan telah dibeli, daftar belanja otomatis di-reset.';
 
   @override
   String detailIngredientsTitle(int count) {
@@ -404,6 +410,166 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String detailScheduledSnack(String slot, String date) {
-    return 'Dijadwalkan ke $slot ($date).';
+    return 'Dijadwalkan ke $slot ($date). Bahan otomatis masuk ke Daftar Belanja.';
+  }
+
+  @override
+  String get authTitleLogin => 'Masuk ke ResepKu';
+
+  @override
+  String get authTitleRegister => 'Daftar Akun ResepKu';
+
+  @override
+  String get authSubtitleLogin =>
+      'Masuk untuk membuka detail resep, favorit, meal planner, dan daftar belanja otomatis Anda.';
+
+  @override
+  String get authSubtitleRegister =>
+      'Buat akun lokal untuk menyimpan resep favorit, jadwal menu, dan daftar belanja secara terpisah.';
+
+  @override
+  String get authTabLogin => 'Masuk';
+
+  @override
+  String get authTabRegister => 'Daftar';
+
+  @override
+  String get authNameLabel => 'Nama Lengkap';
+
+  @override
+  String get authNameHint => 'Masukkan nama Anda';
+
+  @override
+  String get authUsernameLabel => 'Username';
+
+  @override
+  String get authUsernameHint => 'Contoh: chef_budi';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authEmailHint => 'Contoh: chef@email.com';
+
+  @override
+  String get authIdentifierLabel => 'Username atau Email';
+
+  @override
+  String get authIdentifierHint => 'Masukkan username atau email Anda';
+
+  @override
+  String get authPasswordLabel => 'Kata Sandi';
+
+  @override
+  String get authPasswordHint => 'Minimal 6 karakter';
+
+  @override
+  String get authConfirmPasswordLabel => 'Konfirmasi Kata Sandi';
+
+  @override
+  String get authConfirmPasswordHint => 'Ulangi kata sandi Anda';
+
+  @override
+  String get authLoginButton => 'Masuk';
+
+  @override
+  String get authRegisterButton => 'Daftar Akun';
+
+  @override
+  String get authContinueAsGuest => 'Masuk sebagai Tamu';
+
+  @override
+  String get authGuestCaption =>
+      'Mode Tamu hanya dapat melihat dan mencari daftar katalog menu.';
+
+  @override
+  String get authNameRequired => 'Nama wajib diisi.';
+
+  @override
+  String get authUsernameRequired => 'Username wajib diisi.';
+
+  @override
+  String get authUsernameInvalid =>
+      'Username minimal 3 karakter tanpa spasi (huruf, angka, \'.\' atau \'_\').';
+
+  @override
+  String get authEmailRequired => 'Email wajib diisi.';
+
+  @override
+  String get authEmailInvalid =>
+      'Format email tidak valid (harus mengandung @ dan domain).';
+
+  @override
+  String get authIdentifierRequired => 'Username atau email wajib diisi.';
+
+  @override
+  String get authPasswordRequired => 'Kata sandi wajib diisi.';
+
+  @override
+  String get authPasswordTooShort => 'Kata sandi minimal 6 karakter.';
+
+  @override
+  String get authConfirmPasswordMismatch =>
+      'Konfirmasi kata sandi tidak cocok.';
+
+  @override
+  String get authDuplicateUsernameError =>
+      'Username sudah digunakan. Silakan pilih username lain.';
+
+  @override
+  String get authDuplicateEmailError =>
+      'Email sudah terdaftar. Silakan gunakan email lain.';
+
+  @override
+  String get authInvalidCredentialsError =>
+      'Username/email atau kata sandi salah.';
+
+  @override
+  String get authUnexpectedError => 'Autentikasi gagal. Silakan coba lagi.';
+
+  @override
+  String authLoginSuccess(String name) {
+    return 'Selamat datang kembali, $name!';
+  }
+
+  @override
+  String authRegisterSuccess(String name) {
+    return 'Akun $name berhasil dibuat! Silakan masuk menggunakan username atau email Anda.';
+  }
+
+  @override
+  String get guestRestrictionTitle => 'Perlu Masuk Akun';
+
+  @override
+  String get guestRestrictionDetailMessage =>
+      'Mode Tamu hanya dapat melihat daftar menu di halaman Resep. Silakan masuk atau daftar akun untuk membuka detail resep, bahan, langkah memasak, favorit, meal planner, dan daftar belanja.';
+
+  @override
+  String guestRestrictionFeatureMessage(String feature) {
+    return 'Mode Tamu tidak dapat mengakses fitur $feature. Silakan masuk atau daftar akun terlebih dahulu.';
+  }
+
+  @override
+  String get guestGoToLoginButton => 'Masuk / Daftar';
+
+  @override
+  String get lockedContentTitle => 'Fitur Khusus Pengguna Terdaftar';
+
+  @override
+  String get lockedContentSubtitle =>
+      'Masuk atau daftar akun terlebih dahulu untuk menggunakan fitur ini dan menyimpan data Anda.';
+
+  @override
+  String get plannerAutoSyncInfo =>
+      'Bahan resep otomatis ditambahkan atau disesuaikan ke Daftar Belanja setiap kali Anda menjadwalkan atau menghapus menu.';
+
+  @override
+  String plannerMealSavedSyncSnack(String slot) {
+    return 'Menu dijadwalkan untuk $slot. Bahan otomatis disinkronkan ke Daftar Belanja.';
+  }
+
+  @override
+  String plannerMealRemovedSyncSnack(String slot) {
+    return 'Menu $slot dihapus. Bahan terkait disesuaikan di Daftar Belanja.';
   }
 }

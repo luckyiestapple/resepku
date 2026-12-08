@@ -161,10 +161,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterAll => 'All';
 
   @override
-  String get filterSnack => 'Light meals';
+  String get filterMain => 'Main meals';
 
   @override
-  String get filterMain => 'Main meals';
+  String get filterSnack => 'Snacks';
+
+  @override
+  String get filterDessert => 'Dessert';
 
   @override
   String get filterAllRegions => 'All regions';
@@ -215,7 +218,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerEmptySlotSubtitle =>
-      'Tap to pick a recipe from API or Favorites';
+      'Tap to pick a recipe from Catalog or Favorites';
 
   @override
   String get plannerChangeMealTooltip => 'Change meal schedule';
@@ -257,13 +260,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerPickerTitle => 'Choose Recipe for Schedule';
 
   @override
-  String get plannerPickerTabApi => 'API & Indonesian';
+  String get plannerPickerTabApi => 'Recipe Catalog';
 
   @override
   String get plannerPickerTabFavorites => 'Favorite Recipes';
 
   @override
-  String get plannerPickerSearchHint => 'Search API or Indonesian recipes…';
+  String get plannerPickerSearchHint => 'Search local SQLite recipes…';
 
   @override
   String get plannerPickerSearchFailed =>
@@ -290,7 +293,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingEmptyMessage =>
-      'Shopping list is empty. Extract ingredients automatically from Recipe Detail or Meal Planner, or tap \"Add Ingredient\".';
+      'Your shopping list is empty. Schedule a recipe in the Meal Planner to generate ingredients automatically, or tap \"Add Ingredient\".';
 
   @override
   String get shoppingAddDialogTitle => 'Add Manual Ingredient';
@@ -337,6 +340,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingDeleteItemTooltip => 'Delete item';
+
+  @override
+  String get shoppingAutoResetSnack =>
+      'All ingredients purchased, shopping list automatically reset.';
 
   @override
   String detailIngredientsTitle(int count) {
@@ -405,6 +412,165 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String detailScheduledSnack(String slot, String date) {
-    return 'Scheduled for $slot ($date).';
+    return 'Scheduled for $slot ($date). Ingredients automatically added to Shopping List.';
+  }
+
+  @override
+  String get authTitleLogin => 'Sign In to ResepKu';
+
+  @override
+  String get authTitleRegister => 'Create ResepKu Account';
+
+  @override
+  String get authSubtitleLogin =>
+      'Sign in to access recipe details, favorites, meal planner, and your automatic shopping list.';
+
+  @override
+  String get authSubtitleRegister =>
+      'Register a local account to save your personal recipes, schedules, and shopping items.';
+
+  @override
+  String get authTabLogin => 'Sign In';
+
+  @override
+  String get authTabRegister => 'Register';
+
+  @override
+  String get authNameLabel => 'Full Name';
+
+  @override
+  String get authNameHint => 'Enter your name';
+
+  @override
+  String get authUsernameLabel => 'Username';
+
+  @override
+  String get authUsernameHint => 'e.g. chef_budi';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authEmailHint => 'e.g. chef@email.com';
+
+  @override
+  String get authIdentifierLabel => 'Username or Email';
+
+  @override
+  String get authIdentifierHint => 'Enter your username or email';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordHint => 'Minimum 6 characters';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get authConfirmPasswordHint => 'Re-enter your password';
+
+  @override
+  String get authLoginButton => 'Sign In';
+
+  @override
+  String get authRegisterButton => 'Create Account';
+
+  @override
+  String get authContinueAsGuest => 'Continue as Guest';
+
+  @override
+  String get authGuestCaption =>
+      'Guests can only browse and search the recipe catalog.';
+
+  @override
+  String get authNameRequired => 'Name is required.';
+
+  @override
+  String get authUsernameRequired => 'Username is required.';
+
+  @override
+  String get authUsernameInvalid =>
+      'Username must be at least 3 characters (letters, numbers, \'.\', or \'_\').';
+
+  @override
+  String get authEmailRequired => 'Email is required.';
+
+  @override
+  String get authEmailInvalid => 'Please enter a valid email address.';
+
+  @override
+  String get authIdentifierRequired => 'Username or email is required.';
+
+  @override
+  String get authPasswordRequired => 'Password is required.';
+
+  @override
+  String get authPasswordTooShort => 'Password must be at least 6 characters.';
+
+  @override
+  String get authConfirmPasswordMismatch =>
+      'Password confirmation does not match.';
+
+  @override
+  String get authDuplicateUsernameError =>
+      'This username is already taken. Please choose another.';
+
+  @override
+  String get authDuplicateEmailError =>
+      'This email is already registered. Please use another email.';
+
+  @override
+  String get authInvalidCredentialsError =>
+      'Invalid username/email or password.';
+
+  @override
+  String get authUnexpectedError => 'Authentication failed. Please try again.';
+
+  @override
+  String authLoginSuccess(String name) {
+    return 'Welcome back, $name!';
+  }
+
+  @override
+  String authRegisterSuccess(String name) {
+    return 'Account created for $name! Please sign in using your username or email.';
+  }
+
+  @override
+  String get guestRestrictionTitle => 'Sign In Required';
+
+  @override
+  String get guestRestrictionDetailMessage =>
+      'Guest mode can only view the recipe catalog list. Sign in or create an account to view recipe ingredients, cooking steps, favorites, meal planner, and shopping list.';
+
+  @override
+  String guestRestrictionFeatureMessage(String feature) {
+    return 'Guest mode cannot access $feature. Please sign in or create an account first.';
+  }
+
+  @override
+  String get guestGoToLoginButton => 'Sign In / Register';
+
+  @override
+  String get lockedContentTitle => 'Account Required';
+
+  @override
+  String get lockedContentSubtitle =>
+      'Sign in or register to unlock this feature and sync your personal data.';
+
+  @override
+  String get plannerAutoSyncInfo =>
+      'Ingredients are automatically added to or removed from your Shopping List whenever you schedule or remove meals.';
+
+  @override
+  String plannerMealSavedSyncSnack(String slot) {
+    return 'Menu scheduled for $slot. Ingredients automatically synced to Shopping List.';
+  }
+
+  @override
+  String plannerMealRemovedSyncSnack(String slot) {
+    return 'Menu removed from $slot. Related ingredients updated in Shopping List.';
   }
 }

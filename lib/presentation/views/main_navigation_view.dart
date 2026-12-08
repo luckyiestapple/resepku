@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../providers/auth_provider.dart';
 import '../../screens/profile_settings_screen.dart';
+import '../../widgets/locked_content.dart';
 import 'favorites_view.dart';
 import 'meal_planner_view.dart';
 import 'recipe_search_view.dart';
@@ -28,23 +31,43 @@ class _MainNavigationViewState extends State<MainNavigationView> {
     ProfileSettingsScreen(),
   ];
 
+  void _onSelectTab(int index, AppLocalizations l10n, AuthProvider auth) {
+    if (auth.isGuest && (index == 1 || index == 2 || index == 3)) {
+      final featureName = switch (index) {
+        1 => l10n.navFavorites,
+        2 => l10n.navPlanner,
+        3 => l10n.navShopping,
+        _ => '',
+      };
+      showGuestBlockedDialog(context, featureName: featureName);
+      return;
+    }
+    setState(() => _index = index);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final auth = context.watch<AuthProvider>();
     final isWide = MediaQuery.sizeOf(context).width >= 760;
+
+    final safeIndex = (auth.isGuest && (_index == 1 || _index == 2 || _index == 3))
+        ? 0
+        : _index;
 
     if (isWide) {
       return Scaffold(
         body: Row(
           children: [
             NavigationRail(
-              selectedIndex: _index,
+              selectedIndex: safeIndex,
               labelType: NavigationRailLabelType.all,
               backgroundColor: colors.surfaceContainerHighest,
               indicatorColor: colors.primaryContainer,
-              onDestinationSelected: (index) => setState(() => _index = index),
+              onDestinationSelected: (index) =>
+                  _onSelectTab(index, l10n, auth),
               leading: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Column(
@@ -74,17 +97,27 @@ class _MainNavigationViewState extends State<MainNavigationView> {
                   label: Text(l10n.navRecipes),
                 ),
                 NavigationRailDestination(
-                  icon: const Icon(Icons.favorite_border),
+                  icon: Icon(
+                    auth.isGuest ? Icons.lock_outline : Icons.favorite_border,
+                  ),
                   selectedIcon: const Icon(Icons.favorite),
                   label: Text(l10n.navFavorites),
                 ),
                 NavigationRailDestination(
-                  icon: const Icon(Icons.calendar_month_outlined),
+                  icon: Icon(
+                    auth.isGuest
+                        ? Icons.lock_outline
+                        : Icons.calendar_month_outlined,
+                  ),
                   selectedIcon: const Icon(Icons.calendar_month),
                   label: Text(l10n.navPlanner),
                 ),
                 NavigationRailDestination(
-                  icon: const Icon(Icons.shopping_basket_outlined),
+                  icon: Icon(
+                    auth.isGuest
+                        ? Icons.lock_outline
+                        : Icons.shopping_basket_outlined,
+                  ),
                   selectedIcon: const Icon(Icons.shopping_basket),
                   label: Text(l10n.navShopping),
                 ),
@@ -97,7 +130,7 @@ class _MainNavigationViewState extends State<MainNavigationView> {
             ),
             VerticalDivider(width: 1, color: colors.outline),
             Expanded(
-              child: IndexedStack(index: _index, children: _pages),
+              child: IndexedStack(index: safeIndex, children: _pages),
             ),
           ],
         ),
@@ -105,31 +138,41 @@ class _MainNavigationViewState extends State<MainNavigationView> {
     }
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: _pages),
+      body: IndexedStack(index: safeIndex, children: _pages),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: colors.outline)),
         ),
         child: BottomNavigationBar(
-          currentIndex: _index,
-          onTap: (index) => setState(() => _index = index),
+          currentIndex: safeIndex,
+          onTap: (index) => _onSelectTab(index, l10n, auth),
           items: [
             BottomNavigationBarItem(
               icon: const Icon(Icons.search),
               label: l10n.navRecipes,
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.favorite_border),
+              icon: Icon(
+                auth.isGuest ? Icons.lock_outline : Icons.favorite_border,
+              ),
               activeIcon: const Icon(Icons.favorite),
               label: l10n.navFavorites,
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.calendar_month_outlined),
+              icon: Icon(
+                auth.isGuest
+                    ? Icons.lock_outline
+                    : Icons.calendar_month_outlined,
+              ),
               activeIcon: const Icon(Icons.calendar_month),
               label: l10n.navPlanner,
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.shopping_basket_outlined),
+              icon: Icon(
+                auth.isGuest
+                    ? Icons.lock_outline
+                    : Icons.shopping_basket_outlined,
+              ),
               activeIcon: const Icon(Icons.shopping_basket),
               label: l10n.navShopping,
             ),

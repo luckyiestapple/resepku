@@ -9,8 +9,10 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart'
 import 'app/theme.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/views/main_navigation_view.dart';
+import 'providers/auth_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
+import 'screens/auth_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,12 +21,18 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final localeProvider = LocaleProvider(prefs: prefs);
   final themeProvider = ThemeProvider(prefs: prefs);
-  await Future.wait([localeProvider.load(), themeProvider.load()]);
+  final authProvider = AuthProvider(prefs: prefs);
+  await Future.wait([
+    localeProvider.load(),
+    themeProvider.load(),
+    authProvider.loadSession(),
+  ]);
 
   runApp(
     ResepKuApp(
       localeProvider: localeProvider,
       themeProvider: themeProvider,
+      authProvider: authProvider,
     ),
   );
 }
@@ -35,11 +43,13 @@ class ResepKuApp extends StatelessWidget {
     super.key,
     this.localeProvider,
     this.themeProvider,
+    this.authProvider,
     this.homeOverride,
   });
 
   final LocaleProvider? localeProvider;
   final ThemeProvider? themeProvider;
+  final AuthProvider? authProvider;
   final Widget? homeOverride;
 
   @override
@@ -52,9 +62,12 @@ class ResepKuApp extends StatelessWidget {
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => themeProvider ?? ThemeProvider(),
         ),
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => authProvider ?? AuthProvider(),
+        ),
       ],
-      child: Consumer2<LocaleProvider, ThemeProvider>(
-        builder: (context, localeState, themeState, _) {
+      child: Consumer3<LocaleProvider, ThemeProvider, AuthProvider>(
+        builder: (context, localeState, themeState, authState, _) {
           return MaterialApp(
             onGenerateTitle: (context) =>
                 AppLocalizations.of(context)?.appTitle ?? 'ResepKu',
@@ -65,7 +78,11 @@ class ResepKuApp extends StatelessWidget {
             locale: localeState.locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: homeOverride ?? const MainNavigationView(),
+            home:
+                homeOverride ??
+                (authState.hasEnteredApp
+                    ? const MainNavigationView()
+                    : const AuthScreen()),
           );
         },
       ),

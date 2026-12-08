@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/utils/recipe_labels.dart';
 import '../../data/models/recipe_model.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/locked_content.dart';
 import '../views/recipe_detail_view.dart';
 import 'recipe_image.dart';
 
-/// Theme-adaptive recipe summary card with crisp border.
+/// Theme-adaptive recipe summary card that blocks Guest access to details.
 class RecipeCard extends StatelessWidget {
   const RecipeCard({super.key, required this.recipe});
 
   final RecipeModel recipe;
+
+  AuthProvider? _maybeAuth(BuildContext context) {
+    try {
+      return Provider.of<AuthProvider>(context, listen: false);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +40,17 @@ class RecipeCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => RecipeDetailView(recipe: recipe)),
-        ),
+        onTap: () {
+          final auth = _maybeAuth(context);
+          if (auth != null && auth.isGuest) {
+            showGuestBlockedDialog(context);
+            return;
+          }
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => RecipeDetailView(recipe: recipe)),
+          );
+        },
         child: SizedBox(
           height: 126,
           child: Row(

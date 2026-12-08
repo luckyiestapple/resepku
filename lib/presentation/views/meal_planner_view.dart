@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/utils/recipe_labels.dart';
 import '../../data/models/recipe_model.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/locked_content.dart';
 import '../viewmodels/meal_planner_viewmodel.dart';
 import '../widgets/message_state.dart';
 import '../widgets/recipe_image.dart';
 import 'recipe_detail_view.dart';
 
-/// Weekly Meal Planner (Senin – Minggu) backed by SQLite `meal_plans`.
+/// Weekly Meal Planner (Senin – Minggu) backed by per-user SQLite `meal_plans`
+/// that automatically synchronizes ingredients to `shopping_list`.
 class MealPlannerView extends StatefulWidget {
   const MealPlannerView({super.key});
 
@@ -23,9 +27,17 @@ class _MealPlannerViewState extends State<MealPlannerView> {
   @override
   void initState() {
     super.initState();
-    _viewModel = MealPlannerViewModel();
+    _viewModel = MealPlannerViewModel(
+      userId: context.read<AuthProvider>().currentUserId,
+    );
     _viewModel.addListener(_syncNoteController);
     _viewModel.loadWeek();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _viewModel.setUserId(context.watch<AuthProvider>().currentUserId);
   }
 
   void _syncNoteController() {
@@ -48,7 +60,39 @@ class _MealPlannerViewState extends State<MealPlannerView> {
       builder: (_) => _MealRecipePickerDialog(viewModel: _viewModel),
     );
     if (recipe == null) return;
-    await _viewModel.assignMeal(mealType, recipe);
+    try {
+      await _viewModel.assignMeal(mealType, recipe);
+      await _viewModel.loadMealPlans();
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.plannerMealSavedSyncSnack(mealType))),
+      );
+    } catch (e, st) {
+      debugPrint('MealPlannerView._chooseRecipeForSlot failed: $e\n$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan jadwal menu: $e')),
+      );
+    }
+  }
+
+  Future<void> _removeMealFromSlot(String mealType) async {
+    try {
+      await _viewModel.removeMeal(mealType);
+      await _viewModel.loadMealPlans();
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.plannerMealRemovedSyncSnack(mealType))),
+      );
+    } catch (e, st) {
+      debugPrint('MealPlannerView._removeMealFromSlot failed: $e\n$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menghapus jadwal menu: $e')),
+      );
+    }
   }
 
   Future<void> _pickAnyDate() async {
@@ -61,22 +105,6 @@ class _MealPlannerViewState extends State<MealPlannerView> {
     if (picked != null) {
       await _viewModel.selectDay(picked);
     }
-  }
-
-  Future<void> _handleGenerateShopping({required bool weekly}) async {
-    final l10n = AppLocalizations.of(context)!;
-    final added = await _viewModel.generateShoppingList(weekly: weekly);
-    if (!mounted) return;
-    final scope = weekly ? l10n.plannerScopeWeek : l10n.plannerScopeToday;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          added == 0
-              ? l10n.plannerShoppingAllExist(scope)
-              : l10n.plannerShoppingAdded(added, scope),
-        ),
-      ),
-    );
   }
 
   Widget _buildWeekStrip(AppLocalizations l10n, ThemeData theme) {
@@ -278,14 +306,17 @@ class _MealPlannerViewState extends State<MealPlannerView> {
           IconButton(
             tooltip: l10n.plannerRemoveMealTooltip,
             icon: const Icon(Icons.close),
-            onPressed: () => _viewModel.removeMeal(mealSlot),
+            onPressed: () => _removeMealFromSlot(mealSlot),
           ),
         ],
       ),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => RecipeDetailView(recipe: recipe)),
-      ),
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => RecipeDetailView(recipe: recipe)),
+        );
+        await _viewModel.loadMealPlans();
+      },
     );
   }
 
@@ -294,6 +325,7 @@ class _MealPlannerViewState extends State<MealPlannerView> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final auth = context.watch<AuthProvider>();
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, _) {
@@ -304,136 +336,123 @@ class _MealPlannerViewState extends State<MealPlannerView> {
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             actions: [
-              TextButton.icon(
-                onPressed: () => _viewModel.selectDay(DateTime.now()),
-                icon: const Icon(Icons.today, size: 18),
-                label: Text(l10n.plannerToday),
-              ),
-              IconButton(
-                tooltip: l10n.plannerPickDateTooltip,
-                onPressed: _pickAnyDate,
-                icon: const Icon(Icons.calendar_month_outlined),
-              ),
+              if (!auth.isGuest) ...[
+                TextButton.icon(
+                  onPressed: () => _viewModel.selectDay(DateTime.now()),
+                  icon: const Icon(Icons.today, size: 18),
+                  label: Text(l10n.plannerToday),
+                ),
+                IconButton(
+                  tooltip: l10n.plannerPickDateTooltip,
+                  onPressed: _pickAnyDate,
+                  icon: const Icon(Icons.calendar_month_outlined),
+                ),
+              ],
             ],
           ),
-          body: _viewModel.loading
-              ? const Center(child: CircularProgressIndicator())
-              : _viewModel.error != null
-              ? MessageState(
-                  icon: Icons.error_outline,
-                  message: _viewModel.error!,
-                  action: TextButton(
-                    onPressed: _viewModel.loadWeek,
-                    child: Text(l10n.reloadButton),
-                  ),
-                )
-              : Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 920),
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-                      children: [
-                        _buildWeekStrip(l10n, theme),
-                        const SizedBox(height: 18),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              formatIndonesianDate(_viewModel.selectedDay),
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: colors.onSurface,
-                              ),
+          body: LockedContent(
+            locked: auth.isGuest,
+            featureName: l10n.navPlanner,
+            child: _viewModel.loading
+                ? const Center(child: CircularProgressIndicator())
+                : _viewModel.error != null
+                ? MessageState(
+                    icon: Icons.error_outline,
+                    message: _viewModel.error!,
+                    action: TextButton(
+                      onPressed: _viewModel.loadWeek,
+                      child: Text(l10n.reloadButton),
+                    ),
+                  )
+                : Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 920),
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                        children: [
+                          _buildWeekStrip(l10n, theme),
+                          const SizedBox(height: 18),
+                          Text(
+                            formatIndonesianDate(_viewModel.selectedDay),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colors.onSurface,
                             ),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
+                          ),
+                          const SizedBox(height: 12),
+                          Card(
+                            child: Column(
                               children: [
-                                if (_viewModel.selectedDayPlans.isNotEmpty)
-                                  OutlinedButton.icon(
-                                    onPressed: _viewModel.generatingShopping
-                                        ? null
-                                        : () => _handleGenerateShopping(
-                                            weekly: false,
-                                          ),
-                                    icon: const Icon(
-                                      Icons.add_shopping_cart,
-                                      size: 18,
-                                    ),
-                                    label: Text(l10n.plannerTodayShoppingButton),
+                                for (
+                                  var i = 0;
+                                  i < MealPlannerViewModel.mealSlots.length;
+                                  i++
+                                ) ...[
+                                  if (i > 0) const Divider(height: 1),
+                                  _buildMealSlotTile(
+                                    l10n,
+                                    theme,
+                                    MealPlannerViewModel.mealSlots[i],
                                   ),
-                                if (_viewModel.allWeekPlans.isNotEmpty)
-                                  FilledButton.icon(
-                                    onPressed: _viewModel.generatingShopping
-                                        ? null
-                                        : () => _handleGenerateShopping(
-                                            weekly: true,
-                                          ),
-                                    icon: _viewModel.generatingShopping
-                                        ? SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: colors.onPrimary,
-                                            ),
-                                          )
-                                        : const Icon(
-                                            Icons.playlist_add_check,
-                                            size: 18,
-                                          ),
-                                    label: Text(l10n.plannerWeekShoppingButton),
-                                  ),
+                                ],
                               ],
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Card(
-                          child: Column(
-                            children: [
-                              for (
-                                var i = 0;
-                                i < MealPlannerViewModel.mealSlots.length;
-                                i++
-                              ) ...[
-                                if (i > 0) const Divider(height: 1),
-                                _buildMealSlotTile(
-                                  l10n,
-                                  theme,
-                                  MealPlannerViewModel.mealSlots[i],
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.secondaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.sync,
+                                  size: 18,
+                                  color: colors.onSecondaryContainer,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l10n.plannerAutoSyncInfo,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colors.onSecondaryContainer,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                               ],
-                            ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.plannerCookingNotesTitle,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: colors.onSurface,
+                          const SizedBox(height: 20),
+                          Text(
+                            l10n.plannerCookingNotesTitle,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: colors.onSurface,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _noteController,
-                          minLines: 3,
-                          maxLines: 5,
-                          decoration: InputDecoration(
-                            hintText: l10n.plannerCookingNotesHint,
-                            alignLabelWithHint: true,
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _noteController,
+                            minLines: 3,
+                            maxLines: 5,
+                            decoration: InputDecoration(
+                              hintText: l10n.plannerCookingNotesHint,
+                              alignLabelWithHint: true,
+                            ),
+                            onChanged: _viewModel.updateNote,
                           ),
-                          onChanged: _viewModel.updateNote,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
+          ),
         );
       },
     );

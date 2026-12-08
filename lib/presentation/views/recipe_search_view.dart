@@ -156,8 +156,9 @@ class _RecipeSearchViewState extends State<RecipeSearchView> {
                                     children: [
                                       for (final option in {
                                         'semua': l10n.filterAll,
-                                        'ringan': l10n.filterSnack,
                                         'berat': l10n.filterMain,
+                                        'ringan': l10n.filterSnack,
+                                        'dessert': l10n.filterDessert,
                                       }.entries)
                                         ChoiceChip(
                                           label: Text(option.value),

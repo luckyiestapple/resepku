@@ -62,8 +62,9 @@
   "searchButtonTooltip": "Search recipes",
   "cuisineOriginLabel": "Cuisine origin",
   "filterAll": "All",
-  "filterSnack": "Light meals",
   "filterMain": "Main meals",
+  "filterSnack": "Snacks",
+  "filterDessert": "Dessert",
   "filterAllRegions": "All regions",
   "recipeCount": "{count} recipes",
   "@recipeCount": {
@@ -101,7 +102,7 @@
       }
     }
   },
-  "plannerEmptySlotSubtitle": "Tap to pick a recipe from API or Favorites",
+  "plannerEmptySlotSubtitle": "Tap to pick a recipe from Catalog or Favorites",
   "plannerChangeMealTooltip": "Change meal schedule",
   "plannerRemoveMealTooltip": "Remove meal schedule",
   "plannerTodayShoppingButton": "Today's Shopping",
@@ -130,9 +131,9 @@
     }
   },
   "plannerPickerTitle": "Choose Recipe for Schedule",
-  "plannerPickerTabApi": "API & Indonesian",
+  "plannerPickerTabApi": "Recipe Catalog",
   "plannerPickerTabFavorites": "Favorite Recipes",
-  "plannerPickerSearchHint": "Search API or Indonesian recipes…",
+  "plannerPickerSearchHint": "Search local SQLite recipes…",
   "plannerPickerSearchFailed": "Recipe search failed. Please try again.",
   "plannerPickerEmptyApi": "Recipes not found.",
   "plannerPickerEmptyFavorites": "No favorite recipes saved in SQLite yet.",
@@ -141,7 +142,7 @@
   "shoppingDeleteChecked": "Delete checked",
   "shoppingClearAllTooltip": "Clear all",
   "shoppingAddIngredient": "Add Ingredient",
-  "shoppingEmptyMessage": "Shopping list is empty. Extract ingredients automatically from Recipe Detail or Meal Planner, or tap \"Add Ingredient\".",
+  "shoppingEmptyMessage": "Your shopping list is empty. Schedule a recipe in the Meal Planner to generate ingredients automatically, or tap \"Add Ingredient\".",
   "shoppingAddDialogTitle": "Add Manual Ingredient",
   "shoppingIngredientNameLabel": "Ingredient name",
   "shoppingIngredientNameHint": "Example: Cooking oil",
@@ -179,6 +180,7 @@
     }
   },
   "shoppingDeleteItemTooltip": "Delete item",
+  "shoppingAutoResetSnack": "All ingredients purchased, shopping list automatically reset.",
 
   "detailIngredientsTitle": "Ingredients ({count})",
   "@detailIngredientsTitle": {
@@ -220,13 +222,96 @@
   },
   "detailMealTimeLabel": "Meal Time",
   "detailSaveScheduleButton": "Save Schedule",
-  "detailScheduledSnack": "Scheduled for {slot} ({date}).",
+  "detailScheduledSnack": "Scheduled for {slot} ({date}). Ingredients automatically added to Shopping List.",
   "@detailScheduledSnack": {
     "placeholders": {
       "slot": {
         "type": "String"
       },
       "date": {
+        "type": "String"
+      }
+    }
+  },
+
+  "authTitleLogin": "Sign In to ResepKu",
+  "authTitleRegister": "Create ResepKu Account",
+  "authSubtitleLogin": "Sign in to access recipe details, favorites, meal planner, and your automatic shopping list.",
+  "authSubtitleRegister": "Register a local account to save your personal recipes, schedules, and shopping items.",
+  "authTabLogin": "Sign In",
+  "authTabRegister": "Register",
+  "authNameLabel": "Full Name",
+  "authNameHint": "Enter your name",
+  "authUsernameLabel": "Username",
+  "authUsernameHint": "e.g. chef_budi",
+  "authEmailLabel": "Email",
+  "authEmailHint": "e.g. chef@email.com",
+  "authIdentifierLabel": "Username or Email",
+  "authIdentifierHint": "Enter your username or email",
+  "authPasswordLabel": "Password",
+  "authPasswordHint": "Minimum 6 characters",
+  "authConfirmPasswordLabel": "Confirm Password",
+  "authConfirmPasswordHint": "Re-enter your password",
+  "authLoginButton": "Sign In",
+  "authRegisterButton": "Create Account",
+  "authContinueAsGuest": "Continue as Guest",
+  "authGuestCaption": "Guests can only browse and search the recipe catalog.",
+  "authNameRequired": "Name is required.",
+  "authUsernameRequired": "Username is required.",
+  "authUsernameInvalid": "Username must be at least 3 characters (letters, numbers, '.', or '_').",
+  "authEmailRequired": "Email is required.",
+  "authEmailInvalid": "Please enter a valid email address.",
+  "authIdentifierRequired": "Username or email is required.",
+  "authPasswordRequired": "Password is required.",
+  "authPasswordTooShort": "Password must be at least 6 characters.",
+  "authConfirmPasswordMismatch": "Password confirmation does not match.",
+  "authDuplicateUsernameError": "This username is already taken. Please choose another.",
+  "authDuplicateEmailError": "This email is already registered. Please use another email.",
+  "authInvalidCredentialsError": "Invalid username/email or password.",
+  "authUnexpectedError": "Authentication failed. Please try again.",
+  "authLoginSuccess": "Welcome back, {name}!",
+  "@authLoginSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authRegisterSuccess": "Account created for {name}! Please sign in using your username or email.",
+  "@authRegisterSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "guestRestrictionTitle": "Sign In Required",
+  "guestRestrictionDetailMessage": "Guest mode can only view the recipe catalog list. Sign in or create an account to view recipe ingredients, cooking steps, favorites, meal planner, and shopping list.",
+  "guestRestrictionFeatureMessage": "Guest mode cannot access {feature}. Please sign in or create an account first.",
+  "@guestRestrictionFeatureMessage": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "guestGoToLoginButton": "Sign In / Register",
+  "lockedContentTitle": "Account Required",
+  "lockedContentSubtitle": "Sign in or register to unlock this feature and sync your personal data.",
+  "plannerAutoSyncInfo": "Ingredients are automatically added to or removed from your Shopping List whenever you schedule or remove meals.",
+  "plannerMealSavedSyncSnack": "Menu scheduled for {slot}. Ingredients automatically synced to Shopping List.",
+  "@plannerMealSavedSyncSnack": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerMealRemovedSyncSnack": "Menu removed from {slot}. Related ingredients updated in Shopping List.",
+  "@plannerMealRemovedSyncSnack": {
+    "placeholders": {
+      "slot": {
         "type": "String"
       }
     }

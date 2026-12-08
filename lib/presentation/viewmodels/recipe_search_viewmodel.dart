@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 import '../../data/models/recipe_model.dart';
 import '../../data/repositories/recipe_repository.dart';
 
-/// ViewModel managing recipe search, country/island/course filters, and loading state.
+/// ViewModel managing offline SQLite recipe search, country/island/category
+/// filters (including Dessert), and loading state.
 class RecipeSearchViewModel extends ChangeNotifier {
   RecipeSearchViewModel({RecipeRepository? repository})
     : _repository = repository ?? RecipeRepository();
@@ -50,8 +51,8 @@ class RecipeSearchViewModel extends ChangeNotifier {
         ...results.where((item) => item['area'] != 'Indonesian'),
       ];
       notifyListeners();
-    } catch (_) {
-      // Default areas remain usable when offline.
+    } catch (e, st) {
+      debugPrint('RecipeSearchViewModel.loadAreas failed: $e\n$st');
     }
   }
 
@@ -59,7 +60,7 @@ class RecipeSearchViewModel extends ChangeNotifier {
     _query = value;
     notifyListeners();
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () {
+    _debounce = Timer(const Duration(milliseconds: 250), () {
       search(value);
     });
   }
@@ -95,8 +96,9 @@ class RecipeSearchViewModel extends ChangeNotifier {
         island: showIslandFilters ? _selectedIsland : null,
         mealType: _mealType,
       );
-    } catch (_) {
-      _error = 'Tidak bisa memuat resep. Periksa koneksi lalu coba lagi.';
+    } catch (e, st) {
+      debugPrint('RecipeSearchViewModel.search failed: $e\n$st');
+      _error = 'Gagal memuat resep dari database SQLite lokal ($e).';
     } finally {
       _loading = false;
       notifyListeners();

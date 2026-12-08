@@ -62,8 +62,9 @@
   "searchButtonTooltip": "Cari resep",
   "cuisineOriginLabel": "Asal masakan",
   "filterAll": "Semua",
-  "filterSnack": "Makanan ringan",
-  "filterMain": "Makanan berat",
+  "filterMain": "Hidangan utama",
+  "filterSnack": "Camilan",
+  "filterDessert": "Dessert",
   "filterAllRegions": "Semua daerah",
   "recipeCount": "{count} resep",
   "@recipeCount": {
@@ -101,7 +102,7 @@
       }
     }
   },
-  "plannerEmptySlotSubtitle": "Ketuk untuk memilih resep dari API atau Favorit",
+  "plannerEmptySlotSubtitle": "Ketuk untuk memilih resep dari Katalog atau Favorit",
   "plannerChangeMealTooltip": "Ganti jadwal menu",
   "plannerRemoveMealTooltip": "Hapus jadwal menu",
   "plannerTodayShoppingButton": "Belanja Hari Ini",
@@ -130,9 +131,9 @@
     }
   },
   "plannerPickerTitle": "Pilih Resep untuk Jadwal",
-  "plannerPickerTabApi": "Resep API & Nusantara",
+  "plannerPickerTabApi": "Katalog Resep",
   "plannerPickerTabFavorites": "Resep Favorit",
-  "plannerPickerSearchHint": "Cari resep API atau masakan Nusantara…",
+  "plannerPickerSearchHint": "Cari resep Nusantara & mancanegara…",
   "plannerPickerSearchFailed": "Pencarian resep gagal. Coba lagi.",
   "plannerPickerEmptyApi": "Resep tidak ditemukan.",
   "plannerPickerEmptyFavorites": "Belum ada resep favorit tersimpan di SQLite.",
@@ -141,7 +142,7 @@
   "shoppingDeleteChecked": "Hapus dibeli",
   "shoppingClearAllTooltip": "Kosongkan semua",
   "shoppingAddIngredient": "Tambah Bahan",
-  "shoppingEmptyMessage": "Daftar belanja masih kosong. Ekstrak bahan otomatis dari Detail Resep atau Meal Planner, atau tekan \"Tambah Bahan\".",
+  "shoppingEmptyMessage": "Daftar belanja masih kosong. Jadwalkan menu di Meal Planner agar bahan masuk otomatis, atau tekan \"Tambah Bahan\".",
   "shoppingAddDialogTitle": "Tambah Bahan Manual",
   "shoppingIngredientNameLabel": "Nama bahan",
   "shoppingIngredientNameHint": "Contoh: Minyak goreng",
@@ -179,6 +180,7 @@
     }
   },
   "shoppingDeleteItemTooltip": "Hapus item",
+  "shoppingAutoResetSnack": "Semua bahan telah dibeli, daftar belanja otomatis di-reset.",
 
   "detailIngredientsTitle": "Bahan-bahan ({count})",
   "@detailIngredientsTitle": {
@@ -220,13 +222,96 @@
   },
   "detailMealTimeLabel": "Waktu Makan",
   "detailSaveScheduleButton": "Simpan Jadwal",
-  "detailScheduledSnack": "Dijadwalkan ke {slot} ({date}).",
+  "detailScheduledSnack": "Dijadwalkan ke {slot} ({date}). Bahan otomatis masuk ke Daftar Belanja.",
   "@detailScheduledSnack": {
     "placeholders": {
       "slot": {
         "type": "String"
       },
       "date": {
+        "type": "String"
+      }
+    }
+  },
+
+  "authTitleLogin": "Masuk ke ResepKu",
+  "authTitleRegister": "Daftar Akun ResepKu",
+  "authSubtitleLogin": "Masuk untuk membuka detail resep, favorit, meal planner, dan daftar belanja otomatis Anda.",
+  "authSubtitleRegister": "Buat akun lokal untuk menyimpan resep favorit, jadwal menu, dan daftar belanja secara terpisah.",
+  "authTabLogin": "Masuk",
+  "authTabRegister": "Daftar",
+  "authNameLabel": "Nama Lengkap",
+  "authNameHint": "Masukkan nama Anda",
+  "authUsernameLabel": "Username",
+  "authUsernameHint": "Contoh: chef_budi",
+  "authEmailLabel": "Email",
+  "authEmailHint": "Contoh: chef@email.com",
+  "authIdentifierLabel": "Username atau Email",
+  "authIdentifierHint": "Masukkan username atau email Anda",
+  "authPasswordLabel": "Kata Sandi",
+  "authPasswordHint": "Minimal 6 karakter",
+  "authConfirmPasswordLabel": "Konfirmasi Kata Sandi",
+  "authConfirmPasswordHint": "Ulangi kata sandi Anda",
+  "authLoginButton": "Masuk",
+  "authRegisterButton": "Daftar Akun",
+  "authContinueAsGuest": "Masuk sebagai Tamu",
+  "authGuestCaption": "Mode Tamu hanya dapat melihat dan mencari daftar katalog menu.",
+  "authNameRequired": "Nama wajib diisi.",
+  "authUsernameRequired": "Username wajib diisi.",
+  "authUsernameInvalid": "Username minimal 3 karakter tanpa spasi (huruf, angka, '.' atau '_').",
+  "authEmailRequired": "Email wajib diisi.",
+  "authEmailInvalid": "Format email tidak valid (harus mengandung @ dan domain).",
+  "authIdentifierRequired": "Username atau email wajib diisi.",
+  "authPasswordRequired": "Kata sandi wajib diisi.",
+  "authPasswordTooShort": "Kata sandi minimal 6 karakter.",
+  "authConfirmPasswordMismatch": "Konfirmasi kata sandi tidak cocok.",
+  "authDuplicateUsernameError": "Username sudah digunakan. Silakan pilih username lain.",
+  "authDuplicateEmailError": "Email sudah terdaftar. Silakan gunakan email lain.",
+  "authInvalidCredentialsError": "Username/email atau kata sandi salah.",
+  "authUnexpectedError": "Autentikasi gagal. Silakan coba lagi.",
+  "authLoginSuccess": "Selamat datang kembali, {name}!",
+  "@authLoginSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authRegisterSuccess": "Akun {name} berhasil dibuat! Silakan masuk menggunakan username atau email Anda.",
+  "@authRegisterSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "guestRestrictionTitle": "Perlu Masuk Akun",
+  "guestRestrictionDetailMessage": "Mode Tamu hanya dapat melihat daftar menu di halaman Resep. Silakan masuk atau daftar akun untuk membuka detail resep, bahan, langkah memasak, favorit, meal planner, dan daftar belanja.",
+  "guestRestrictionFeatureMessage": "Mode Tamu tidak dapat mengakses fitur {feature}. Silakan masuk atau daftar akun terlebih dahulu.",
+  "@guestRestrictionFeatureMessage": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "guestGoToLoginButton": "Masuk / Daftar",
+  "lockedContentTitle": "Fitur Khusus Pengguna Terdaftar",
+  "lockedContentSubtitle": "Masuk atau daftar akun terlebih dahulu untuk menggunakan fitur ini dan menyimpan data Anda.",
+  "plannerAutoSyncInfo": "Bahan resep otomatis ditambahkan atau disesuaikan ke Daftar Belanja setiap kali Anda menjadwalkan atau menghapus menu.",
+  "plannerMealSavedSyncSnack": "Menu dijadwalkan untuk {slot}. Bahan otomatis disinkronkan ke Daftar Belanja.",
+  "@plannerMealSavedSyncSnack": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerMealRemovedSyncSnack": "Menu {slot} dihapus. Bahan terkait disesuaikan di Daftar Belanja.",
+  "@plannerMealRemovedSyncSnack": {
+    "placeholders": {
+      "slot": {
         "type": "String"
       }
     }

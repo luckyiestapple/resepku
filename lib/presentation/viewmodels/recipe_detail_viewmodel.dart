@@ -3,25 +3,23 @@ import 'package:flutter/foundation.dart';
 import '../../data/models/recipe_model.dart';
 import '../../data/repositories/meal_plan_repository.dart';
 import '../../data/repositories/recipe_repository.dart';
-import '../../data/repositories/shopping_list_repository.dart';
 
-/// ViewModel handling recipe detail loading, favorite toggling, meal scheduling,
-/// and adding ingredients to the SQLite shopping list.
+/// ViewModel handling recipe detail loading, per-user favorite toggling,
+/// and meal scheduling (which automatically syncs ingredients to shopping list).
 class RecipeDetailViewModel extends ChangeNotifier {
   RecipeDetailViewModel({
     required RecipeModel initialRecipe,
+    this._userId,
     RecipeRepository? recipeRepository,
     MealPlanRepository? mealPlanRepository,
-    ShoppingListRepository? shoppingRepository,
   }) : _recipe = initialRecipe,
        _recipeRepo = recipeRepository ?? RecipeRepository(),
-       _planRepo = mealPlanRepository ?? MealPlanRepository(),
-       _shoppingRepo = shoppingRepository ?? ShoppingListRepository();
+       _planRepo = mealPlanRepository ?? MealPlanRepository();
 
   final RecipeRepository _recipeRepo;
   final MealPlanRepository _planRepo;
-  final ShoppingListRepository _shoppingRepo;
 
+  int? _userId;
   RecipeModel _recipe;
   bool _isFavorite = false;
   bool _loadingDetails = false;
@@ -30,15 +28,27 @@ class RecipeDetailViewModel extends ChangeNotifier {
   bool get isFavorite => _isFavorite;
   bool get loadingDetails => _loadingDetails;
 
+  void setUserId(int? userId) {
+    if (_userId == userId) return;
+    _userId = userId;
+    _loadFavoriteStatus();
+  }
+
   Future<void> initialize() async {
     await Future.wait([
       _loadFavoriteStatus(),
-      if (_recipe.ingredients.isEmpty && !_recipe.isLocal) _fetchDetails(),
+      if (_recipe.ingredients.isEmpty) _fetchDetails(),
     ]);
   }
 
   Future<void> _loadFavoriteStatus() async {
-    _isFavorite = await _recipeRepo.isFavorite(_recipe.id);
+    final userId = _userId;
+    if (userId == null) {
+      _isFavorite = false;
+      notifyListeners();
+      return;
+    }
+    _isFavorite = await _recipeRepo.isFavorite(_recipe.id, userId: userId);
     notifyListeners();
   }
 
@@ -47,8 +57,8 @@ class RecipeDetailViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       _recipe = await _recipeRepo.getRecipeDetails(_recipe.id);
-    } catch (_) {
-      // Summary data remains visible if network lookup fails.
+    } catch (e, st) {
+      debugPrint('RecipeDetailViewModel._fetchDetails failed: $e\n$st');
     } finally {
       _loadingDetails = false;
       notifyListeners();
@@ -56,25 +66,29 @@ class RecipeDetailViewModel extends ChangeNotifier {
   }
 
   Future<bool> toggleFavorite() async {
-    if (_recipe.ingredients.isEmpty && !_recipe.isLocal) {
+    final userId = _userId;
+    if (userId == null) return false;
+    if (_recipe.ingredients.isEmpty) {
       await _fetchDetails();
     }
-    _isFavorite = await _recipeRepo.toggleFavorite(_recipe);
+    _isFavorite = await _recipeRepo.toggleFavorite(_recipe, userId: userId);
     notifyListeners();
     return _isFavorite;
   }
 
-  Future<int> addToShoppingList() async {
-    if (_recipe.ingredients.isEmpty && !_recipe.isLocal) {
-      await _fetchDetails();
-    }
-    return _shoppingRepo.insertIngredientsFromRecipe(_recipe);
-  }
-
   Future<void> scheduleToMealPlan(DateTime date, String mealType) async {
-    if (_recipe.ingredients.isEmpty && !_recipe.isLocal) {
-      await _fetchDetails();
+    final userId = _userId;
+    if (userId == null) {
+      throw StateError('Pengguna belum masuk akun.');
     }
-    await _planRepo.saveMealPlan(date, mealType, _recipe);
+    try {
+      if (_recipe.ingredients.isEmpty) {
+        await _fetchDetails();
+      }
+      await _planRepo.saveMealPlan(date, mealType, _recipe, userId: userId);
+    } catch (e, st) {
+      debugPrint('RecipeDetailViewModel.scheduleToMealPlan failed: $e\n$st');
+      rethrow;
+    }
   }
 }

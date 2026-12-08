@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/utils/recipe_labels.dart';
 import '../../data/models/recipe_model.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/locked_content.dart';
 import '../viewmodels/meal_planner_viewmodel.dart';
 import '../viewmodels/recipe_detail_viewmodel.dart';
 import '../widgets/recipe_image.dart';
@@ -24,8 +27,16 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
   @override
   void initState() {
     super.initState();
-    _viewModel = RecipeDetailViewModel(initialRecipe: widget.recipe)
-      ..initialize();
+    _viewModel = RecipeDetailViewModel(
+      initialRecipe: widget.recipe,
+      userId: context.read<AuthProvider>().currentUserId,
+    )..initialize();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _viewModel.setUserId(context.watch<AuthProvider>().currentUserId);
   }
 
   @override
@@ -34,25 +45,12 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
     super.dispose();
   }
 
-  Future<void> _handleAddShopping() async {
-    final l10n = AppLocalizations.of(context)!;
-    final addedCount = await _viewModel.addToShoppingList();
-    if (!mounted) return;
-    final hasIngredients = _viewModel.recipe.ingredients.isNotEmpty;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          !hasIngredients
-              ? l10n.detailNoIngredients
-              : addedCount == 0
-              ? l10n.detailShoppingAllExistSnack
-              : l10n.detailShoppingAddedSnack(addedCount),
-        ),
-      ),
-    );
-  }
-
   Future<void> _handleToggleFavorite() async {
+    final auth = context.read<AuthProvider>();
+    if (auth.isGuest) {
+      await showGuestBlockedDialog(context);
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     final saved = await _viewModel.toggleFavorite();
     if (!mounted) return;
@@ -68,6 +66,12 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
   }
 
   Future<void> _handleScheduleMealPlan() async {
+    final auth = context.read<AuthProvider>();
+    if (auth.isGuest) {
+      await showGuestBlockedDialog(context);
+      return;
+    }
+
     final l10n = AppLocalizations.of(context)!;
     var selectedDate = dateOnly(DateTime.now());
     var selectedSlot = MealPlannerViewModel.mealSlots[1];
@@ -168,18 +172,26 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
     );
 
     if (confirmed != true) return;
-    await _viewModel.scheduleToMealPlan(selectedDate, selectedSlot);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.detailScheduledSnack(
-            selectedSlot,
-            formatIndonesianDate(selectedDate),
+    try {
+      await _viewModel.scheduleToMealPlan(selectedDate, selectedSlot);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.detailScheduledSnack(
+              selectedSlot,
+              formatIndonesianDate(selectedDate),
+            ),
           ),
         ),
-      ),
-    );
+      );
+    } catch (e, st) {
+      debugPrint('RecipeDetailView._handleScheduleMealPlan failed: $e\n$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menjadwalkan menu: $e')),
+      );
+    }
   }
 
   Widget _buildHeaderMeta(ThemeData theme, RecipeModel recipe) {
@@ -227,33 +239,12 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              l10n.detailIngredientsTitle(ingredients.length),
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colors.onSurface,
-              ),
-            ),
-            FilledButton.icon(
-              onPressed: _handleAddShopping,
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.secondary,
-                foregroundColor: colors.onSecondary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-              ),
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(l10n.detailAddToShoppingButton),
-            ),
-          ],
+        Text(
+          l10n.detailIngredientsTitle(ingredients.length),
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: colors.onSurface,
+          ),
         ),
         const SizedBox(height: 12),
         if (_viewModel.loadingDetails && ingredients.isEmpty)
@@ -390,6 +381,8 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final auth = context.watch<AuthProvider>();
+
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, _) {
@@ -402,171 +395,180 @@ class _RecipeDetailViewState extends State<RecipeDetailView> {
               overflow: TextOverflow.ellipsis,
             ),
             actions: [
-              IconButton(
-                tooltip: _viewModel.isFavorite
-                    ? l10n.detailRemoveFavoriteTooltip
-                    : l10n.detailSaveFavoriteTooltip,
-                onPressed: _handleToggleFavorite,
-                icon: Icon(
-                  _viewModel.isFavorite
-                      ? Icons.favorite
-                      : Icons.favorite_border,
-                  color: _viewModel.isFavorite
-                      ? colors.primary
-                      : colors.onSurface,
+              if (!auth.isGuest)
+                IconButton(
+                  tooltip: _viewModel.isFavorite
+                      ? l10n.detailRemoveFavoriteTooltip
+                      : l10n.detailSaveFavoriteTooltip,
+                  onPressed: _handleToggleFavorite,
+                  icon: Icon(
+                    _viewModel.isFavorite
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: _viewModel.isFavorite
+                        ? colors.primary
+                        : colors.onSurface,
+                  ),
                 ),
-              ),
             ],
           ),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final isWide = constraints.maxWidth >= 780;
-              return Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 980),
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      isWide ? 24 : 0,
-                      isWide ? 12 : 0,
-                      isWide ? 24 : 0,
-                      32,
-                    ),
-                    children: [
-                      if (isWide)
-                        Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              RecipeImage(
-                                url: recipe.thumb,
-                                recipeId: recipe.id,
-                                width: double.infinity,
-                                height: 320,
-                                placeholderIconSize: 64,
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(22),
-                                child: _buildHeaderMeta(theme, recipe),
-                              ),
-                            ],
+          body: LockedContent(
+            locked: auth.isGuest,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 780;
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 980),
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        isWide ? 24 : 0,
+                        isWide ? 12 : 0,
+                        isWide ? 24 : 0,
+                        32,
+                      ),
+                      children: [
+                        if (isWide)
+                          Card(
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                RecipeImage(
+                                  url: recipe.thumb,
+                                  recipeId: recipe.id,
+                                  width: double.infinity,
+                                  height: 320,
+                                  placeholderIconSize: 64,
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(22),
+                                  child: _buildHeaderMeta(theme, recipe),
+                                ),
+                              ],
+                            ),
+                          )
+                        else ...[
+                          RecipeImage(
+                            url: recipe.thumb,
+                            recipeId: recipe.id,
+                            height: 260,
+                            width: double.infinity,
+                            placeholderIconSize: 64,
                           ),
-                        )
-                      else ...[
-                        RecipeImage(
-                          url: recipe.thumb,
-                          recipeId: recipe.id,
-                          height: 260,
-                          width: double.infinity,
-                          placeholderIconSize: 64,
-                        ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+                            child: _buildHeaderMeta(theme, recipe),
+                          ),
+                        ],
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
-                          child: _buildHeaderMeta(theme, recipe),
+                          padding: EdgeInsets.fromLTRB(
+                            isWide ? 0 : 18,
+                            24,
+                            isWide ? 0 : 18,
+                            0,
+                          ),
+                          child: isWide
+                              ? Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      flex: 5,
+                                      child: _buildIngredientsSection(
+                                        l10n,
+                                        theme,
+                                        recipe,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 20),
+                                    Expanded(
+                                      flex: 6,
+                                      child: _buildStepsSection(
+                                        l10n,
+                                        theme,
+                                        recipe,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildIngredientsSection(
+                                      l10n,
+                                      theme,
+                                      recipe,
+                                    ),
+                                    const SizedBox(height: 24),
+                                    _buildStepsSection(l10n, theme, recipe),
+                                  ],
+                                ),
                         ),
                       ],
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          isWide ? 0 : 18,
-                          24,
-                          isWide ? 0 : 18,
-                          0,
-                        ),
-                        child: isWide
-                            ? Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    flex: 5,
-                                    child: _buildIngredientsSection(
-                                      l10n,
-                                      theme,
-                                      recipe,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 20),
-                                  Expanded(
-                                    flex: 6,
-                                    child: _buildStepsSection(
-                                      l10n,
-                                      theme,
-                                      recipe,
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildIngredientsSection(
-                                    l10n,
-                                    theme,
-                                    recipe,
-                                  ),
-                                  const SizedBox(height: 24),
-                                  _buildStepsSection(l10n, theme, recipe),
-                                ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          bottomNavigationBar: auth.isGuest
+              ? null
+              : Container(
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHighest,
+                    border: Border(top: BorderSide(color: colors.outline)),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Center(
+                      heightFactor: 1,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 940),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _handleToggleFavorite,
+                                icon: Icon(
+                                  _viewModel.isFavorite
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  color: _viewModel.isFavorite
+                                      ? colors.primary
+                                      : colors.onSurface,
+                                ),
+                                label: Text(
+                                  _viewModel.isFavorite
+                                      ? l10n.detailSavedFavoriteLabel
+                                      : l10n.detailSaveFavoriteLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerHighest,
-              border: Border(top: BorderSide(color: colors.outline)),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: SafeArea(
-              top: false,
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 940),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _handleToggleFavorite,
-                          icon: Icon(
-                            _viewModel.isFavorite
-                                ? Icons.favorite
-                                : Icons.favorite_border,
-                            color: _viewModel.isFavorite
-                                ? colors.primary
-                                : colors.onSurface,
-                          ),
-                          label: Text(
-                            _viewModel.isFavorite
-                                ? l10n.detailSavedFavoriteLabel
-                                : l10n.detailSaveFavoriteLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: _handleScheduleMealPlan,
+                                icon: const Icon(Icons.calendar_month),
+                                label: Text(
+                                  l10n.detailScheduleButton,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _handleScheduleMealPlan,
-                          icon: const Icon(Icons.calendar_month),
-                          label: Text(
-                            l10n.detailScheduleButton,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ),
         );
       },
     );

@@ -19,9 +19,9 @@ class MealPlanModel {
   factory MealPlanModel.fromJoinedRow(Map<String, dynamic> row) {
     return MealPlanModel(
       id: row['plan_id'] as int?,
-      planDate: row['plan_date'] as String,
-      mealType: row['meal_type'] as String,
-      mealId: row['meal_id'] as String,
+      planDate: (row['plan_date'] ?? '').toString(),
+      mealType: (row['plan_meal_type'] ?? row['meal_type'] ?? '').toString(),
+      mealId: (row['meal_id'] ?? '').toString(),
       recipe: RecipeModel.fromMap(row),
     );
   }

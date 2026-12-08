@@ -380,17 +380,23 @@ abstract class AppLocalizations {
   /// **'All'**
   String get filterAll;
 
-  /// No description provided for @filterSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Light meals'**
-  String get filterSnack;
-
   /// No description provided for @filterMain.
   ///
   /// In en, this message translates to:
   /// **'Main meals'**
   String get filterMain;
+
+  /// No description provided for @filterSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Snacks'**
+  String get filterSnack;
+
+  /// No description provided for @filterDessert.
+  ///
+  /// In en, this message translates to:
+  /// **'Dessert'**
+  String get filterDessert;
 
   /// No description provided for @filterAllRegions.
   ///
@@ -473,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerEmptySlotSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tap to pick a recipe from API or Favorites'**
+  /// **'Tap to pick a recipe from Catalog or Favorites'**
   String get plannerEmptySlotSubtitle;
 
   /// No description provided for @plannerChangeMealTooltip.
@@ -545,7 +551,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerPickerTabApi.
   ///
   /// In en, this message translates to:
-  /// **'API & Indonesian'**
+  /// **'Recipe Catalog'**
   String get plannerPickerTabApi;
 
   /// No description provided for @plannerPickerTabFavorites.
@@ -557,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerPickerSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search API or Indonesian recipes…'**
+  /// **'Search local SQLite recipes…'**
   String get plannerPickerSearchHint;
 
   /// No description provided for @plannerPickerSearchFailed.
@@ -605,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Shopping list is empty. Extract ingredients automatically from Recipe Detail or Meal Planner, or tap \"Add Ingredient\".'**
+  /// **'Your shopping list is empty. Schedule a recipe in the Meal Planner to generate ingredients automatically, or tap \"Add Ingredient\".'**
   String get shoppingEmptyMessage;
 
   /// No description provided for @shoppingAddDialogTitle.
@@ -685,6 +691,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete item'**
   String get shoppingDeleteItemTooltip;
+
+  /// No description provided for @shoppingAutoResetSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'All ingredients purchased, shopping list automatically reset.'**
+  String get shoppingAutoResetSnack;
 
   /// No description provided for @detailIngredientsTitle.
   ///
@@ -803,8 +815,284 @@ abstract class AppLocalizations {
   /// No description provided for @detailScheduledSnack.
   ///
   /// In en, this message translates to:
-  /// **'Scheduled for {slot} ({date}).'**
+  /// **'Scheduled for {slot} ({date}). Ingredients automatically added to Shopping List.'**
   String detailScheduledSnack(String slot, String date);
+
+  /// No description provided for @authTitleLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In to ResepKu'**
+  String get authTitleLogin;
+
+  /// No description provided for @authTitleRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Create ResepKu Account'**
+  String get authTitleRegister;
+
+  /// No description provided for @authSubtitleLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to access recipe details, favorites, meal planner, and your automatic shopping list.'**
+  String get authSubtitleLogin;
+
+  /// No description provided for @authSubtitleRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register a local account to save your personal recipes, schedules, and shopping items.'**
+  String get authSubtitleRegister;
+
+  /// No description provided for @authTabLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authTabLogin;
+
+  /// No description provided for @authTabRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get authTabRegister;
+
+  /// No description provided for @authNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get authNameLabel;
+
+  /// No description provided for @authNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get authNameHint;
+
+  /// No description provided for @authUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get authUsernameLabel;
+
+  /// No description provided for @authUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. chef_budi'**
+  String get authUsernameHint;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmailLabel;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. chef@email.com'**
+  String get authEmailHint;
+
+  /// No description provided for @authIdentifierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or Email'**
+  String get authIdentifierLabel;
+
+  /// No description provided for @authIdentifierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username or email'**
+  String get authIdentifierHint;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum 6 characters'**
+  String get authPasswordHint;
+
+  /// No description provided for @authConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get authConfirmPasswordLabel;
+
+  /// No description provided for @authConfirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter your password'**
+  String get authConfirmPasswordHint;
+
+  /// No description provided for @authLoginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get authLoginButton;
+
+  /// No description provided for @authRegisterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get authRegisterButton;
+
+  /// No description provided for @authContinueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as Guest'**
+  String get authContinueAsGuest;
+
+  /// No description provided for @authGuestCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests can only browse and search the recipe catalog.'**
+  String get authGuestCaption;
+
+  /// No description provided for @authNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required.'**
+  String get authNameRequired;
+
+  /// No description provided for @authUsernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Username is required.'**
+  String get authUsernameRequired;
+
+  /// No description provided for @authUsernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Username must be at least 3 characters (letters, numbers, \'.\', or \'_\').'**
+  String get authUsernameInvalid;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is required.'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authIdentifierRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or email is required.'**
+  String get authIdentifierRequired;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required.'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters.'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authConfirmPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Password confirmation does not match.'**
+  String get authConfirmPasswordMismatch;
+
+  /// No description provided for @authDuplicateUsernameError.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is already taken. Please choose another.'**
+  String get authDuplicateUsernameError;
+
+  /// No description provided for @authDuplicateEmailError.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Please use another email.'**
+  String get authDuplicateEmailError;
+
+  /// No description provided for @authInvalidCredentialsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid username/email or password.'**
+  String get authInvalidCredentialsError;
+
+  /// No description provided for @authUnexpectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Please try again.'**
+  String get authUnexpectedError;
+
+  /// No description provided for @authLoginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}!'**
+  String authLoginSuccess(String name);
+
+  /// No description provided for @authRegisterSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created for {name}! Please sign in using your username or email.'**
+  String authRegisterSuccess(String name);
+
+  /// No description provided for @guestRestrictionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In Required'**
+  String get guestRestrictionTitle;
+
+  /// No description provided for @guestRestrictionDetailMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest mode can only view the recipe catalog list. Sign in or create an account to view recipe ingredients, cooking steps, favorites, meal planner, and shopping list.'**
+  String get guestRestrictionDetailMessage;
+
+  /// No description provided for @guestRestrictionFeatureMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest mode cannot access {feature}. Please sign in or create an account first.'**
+  String guestRestrictionFeatureMessage(String feature);
+
+  /// No description provided for @guestGoToLoginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In / Register'**
+  String get guestGoToLoginButton;
+
+  /// No description provided for @lockedContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Required'**
+  String get lockedContentTitle;
+
+  /// No description provided for @lockedContentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or register to unlock this feature and sync your personal data.'**
+  String get lockedContentSubtitle;
+
+  /// No description provided for @plannerAutoSyncInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients are automatically added to or removed from your Shopping List whenever you schedule or remove meals.'**
+  String get plannerAutoSyncInfo;
+
+  /// No description provided for @plannerMealSavedSyncSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu scheduled for {slot}. Ingredients automatically synced to Shopping List.'**
+  String plannerMealSavedSyncSnack(String slot);
+
+  /// No description provided for @plannerMealRemovedSyncSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu removed from {slot}. Related ingredients updated in Shopping List.'**
+  String plannerMealRemovedSyncSnack(String slot);
 }
 
 class _AppLocalizationsDelegate

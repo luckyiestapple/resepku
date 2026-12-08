@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/utils/measure_parser.dart';
@@ -5,19 +6,14 @@ import '../datasources/local/app_database.dart';
 import '../models/meal_plan_model.dart';
 import '../models/recipe_model.dart';
 import '../models/shopping_item_model.dart';
-import 'recipe_repository.dart';
 
-/// Repository managing smart-merged SQLite `shopping_list` rows and
-/// `shopping_contributions` across Meal Planner slots, single recipes, and manual items.
+/// Repository managing per-user smart-merged SQLite `shopping_list` rows and
+/// `shopping_contributions` synchronized with Meal Planner slots and manual items.
 class ShoppingListRepository {
-  ShoppingListRepository({
-    AppDatabase? database,
-    RecipeRepository? recipeRepository,
-  }) : _db = database ?? AppDatabase.instance,
-       _recipeRepo = recipeRepository ?? RecipeRepository(database: database);
+  ShoppingListRepository({AppDatabase? database})
+    : _db = database ?? AppDatabase.instance;
 
   final AppDatabase _db;
-  final RecipeRepository _recipeRepo;
 
   static String mealSlotPrefix(String mealType) {
     switch (mealType.toLowerCase()) {
@@ -32,10 +28,12 @@ class ShoppingListRepository {
     }
   }
 
-  Future<List<ShoppingItemModel>> getShoppingList() async {
+  Future<List<ShoppingItemModel>> getShoppingList({required int userId}) async {
     final db = await _db.database;
     final rows = await db.query(
       'shopping_list',
+      where: 'user_id = ?',
+      whereArgs: [userId],
       orderBy: 'is_checked ASC, nama_bahan ASC',
     );
     return rows.map(ShoppingItemModel.fromMap).toList();
@@ -44,6 +42,7 @@ class ShoppingListRepository {
   /// Adds and smart-merges all ingredients of a [recipe] scheduled for [mealPlanId].
   Future<int> addContributionsForMealPlan(
     DatabaseExecutor db, {
+    required int userId,
     required int mealPlanId,
     required String mealType,
     required RecipeModel recipe,
@@ -55,6 +54,7 @@ class ShoppingListRepository {
       final parsed = MeasureParser.parse(item.measure);
       await _mergeIngredient(
         db,
+        userId: userId,
         namaBahan: item.ingredient,
         jumlah: parsed.quantity,
         satuan: parsed.unit,
@@ -94,64 +94,10 @@ class ShoppingListRepository {
     }
   }
 
-  /// Inserts ingredients from a single recipe detail screen into `shopping_list`,
-  /// merging with existing matching `(nama_bahan, satuan)` rows.
-  Future<int> insertIngredientsFromRecipe(RecipeModel recipe) async {
-    var resolved = recipe;
-    if (resolved.ingredients.isEmpty && !resolved.isLocal) {
-      try {
-        resolved = await _recipeRepo.getRecipeDetails(resolved.id);
-      } catch (_) {
-        // Keep empty if offline.
-      }
-    }
-    if (resolved.ingredients.isEmpty) return 0;
-
-    final db = await _db.database;
-    final sourceLabel = 'Resep: ${resolved.name}';
-    var addedCount = 0;
-
-    await db.transaction((txn) async {
-      for (final item in resolved.ingredients) {
-        if (item.ingredient.trim().isEmpty) continue;
-        final parsed = MeasureParser.parse(item.measure);
-        final normName = item.ingredient.trim().toLowerCase();
-
-        final alreadyFromSameRecipe = await txn.rawQuery(
-          '''
-          SELECT sc.id
-          FROM shopping_contributions sc
-          INNER JOIN shopping_list sl ON sl.id = sc.shopping_item_id
-          WHERE sl.normalized_name = ?
-            AND sl.satuan = ?
-            AND sc.meal_plan_id IS NULL
-            AND sc.source_label = ?
-          LIMIT 1
-          ''',
-          [normName, parsed.unit, sourceLabel],
-        );
-        if (alreadyFromSameRecipe.isNotEmpty) continue;
-
-        await _mergeIngredient(
-          txn,
-          namaBahan: item.ingredient,
-          jumlah: parsed.quantity,
-          satuan: parsed.unit,
-          isNumeric: parsed.isNumeric,
-          sourceLabel: sourceLabel,
-          mealPlanId: null,
-        );
-        addedCount++;
-      }
-    });
-
-    if (addedCount > 0) {
-      _db.shoppingListVersion.value++;
-    }
-    return addedCount;
-  }
-
-  Future<int> generateFromMealPlans(List<MealPlanModel> plans) async {
+  Future<int> generateFromMealPlans(
+    List<MealPlanModel> plans, {
+    required int userId,
+  }) async {
     if (plans.isEmpty) return 0;
     final db = await _db.database;
     var added = 0;
@@ -170,6 +116,7 @@ class ShoppingListRepository {
         if (existingContrib.isNotEmpty) continue;
         added += await addContributionsForMealPlan(
           txn,
+          userId: userId,
           mealPlanId: planId,
           mealType: plan.mealType,
           recipe: plan.recipe,
@@ -183,7 +130,11 @@ class ShoppingListRepository {
     return added;
   }
 
-  Future<void> addManualItem(String namaBahan, String rawMeasure) async {
+  Future<void> addManualItem(
+    String namaBahan,
+    String rawMeasure, {
+    required int userId,
+  }) async {
     final cleanName = namaBahan.trim();
     if (cleanName.isEmpty) return;
     final parsed = MeasureParser.parse(rawMeasure);
@@ -192,6 +143,7 @@ class ShoppingListRepository {
     await db.transaction((txn) async {
       await _mergeIngredient(
         txn,
+        userId: userId,
         namaBahan: cleanName,
         jumlah: parsed.quantity,
         satuan: parsed.unit,
@@ -205,6 +157,7 @@ class ShoppingListRepository {
 
   Future<void> _mergeIngredient(
     DatabaseExecutor db, {
+    required int userId,
     required String namaBahan,
     required double jumlah,
     required String satuan,
@@ -218,14 +171,15 @@ class ShoppingListRepository {
 
     final existing = await db.query(
       'shopping_list',
-      where: 'normalized_name = ? AND satuan = ?',
-      whereArgs: [normName, normUnit],
+      where: 'user_id = ? AND normalized_name = ? AND satuan = ?',
+      whereArgs: [userId, normName, normUnit],
       limit: 1,
     );
 
     int shoppingItemId;
     if (existing.isEmpty) {
       shoppingItemId = await db.insert('shopping_list', {
+        'user_id': userId,
         'nama_bahan': cleanName,
         'normalized_name': normName,
         'jumlah': jumlah,
@@ -312,32 +266,90 @@ class ShoppingListRepository {
     );
   }
 
-  Future<void> toggleCheck(ShoppingItemModel item) async {
+  /// Toggles an item's checked status for [userId] in SQLite. If at least one
+  /// item exists and every item for [userId] is now checked, deletes all rows
+  /// for [userId] from `shopping_list` and returns `true`.
+  Future<bool> toggleCheck(
+    ShoppingItemModel item, {
+    required int userId,
+  }) async {
+    try {
+      final db = await _db.database;
+      final nextChecked = item.isChecked ? 0 : 1;
+      var autoReset = false;
+
+      await db.transaction((txn) async {
+        await txn.update(
+          'shopping_list',
+          {'is_checked': nextChecked},
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [item.id, userId],
+        );
+
+        if (nextChecked == 1) {
+          final totalCount =
+              Sqflite.firstIntValue(
+                await txn.rawQuery(
+                  'SELECT COUNT(*) FROM shopping_list WHERE user_id = ?',
+                  [userId],
+                ),
+              ) ??
+              0;
+          final uncheckedCount =
+              Sqflite.firstIntValue(
+                await txn.rawQuery(
+                  'SELECT COUNT(*) FROM shopping_list WHERE user_id = ? AND is_checked = 0',
+                  [userId],
+                ),
+              ) ??
+              0;
+
+          if (totalCount > 0 && uncheckedCount == 0) {
+            await txn.delete(
+              'shopping_list',
+              where: 'user_id = ?',
+              whereArgs: [userId],
+            );
+            autoReset = true;
+          }
+        }
+      });
+
+      _db.shoppingListVersion.value++;
+      return autoReset;
+    } catch (e, st) {
+      debugPrint('ShoppingListRepository.toggleCheck failed: $e\n$st');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteItem(int id, {required int userId}) async {
     final db = await _db.database;
-    await db.update(
+    await db.delete(
       'shopping_list',
-      {'is_checked': item.isChecked ? 0 : 1},
-      where: 'id = ?',
-      whereArgs: [item.id],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [id, userId],
     );
     _db.shoppingListVersion.value++;
   }
 
-  Future<void> deleteItem(int id) async {
+  Future<void> deleteCheckedItems({required int userId}) async {
     final db = await _db.database;
-    await db.delete('shopping_list', where: 'id = ?', whereArgs: [id]);
+    await db.delete(
+      'shopping_list',
+      where: 'user_id = ? AND is_checked = 1',
+      whereArgs: [userId],
+    );
     _db.shoppingListVersion.value++;
   }
 
-  Future<void> deleteCheckedItems() async {
+  Future<void> clearAllItems({required int userId}) async {
     final db = await _db.database;
-    await db.delete('shopping_list', where: 'is_checked = 1');
-    _db.shoppingListVersion.value++;
-  }
-
-  Future<void> clearAllItems() async {
-    final db = await _db.database;
-    await db.delete('shopping_list');
+    await db.delete(
+      'shopping_list',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
     _db.shoppingListVersion.value++;
   }
 }
