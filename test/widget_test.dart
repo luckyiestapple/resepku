@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:resepku/app/theme.dart';
@@ -92,6 +94,8 @@ void main() {
       for (final raw in allSeedRecipes) {
         final model = RecipeModel.fromMap(raw);
         expect(model.name, isNotEmpty);
+        expect(model.thumb, startsWith('assets/images/'));
+        expect(File(model.thumb).existsSync(), isTrue, reason: 'Missing ${model.thumb}');
         expect(model.ingredients, isNotEmpty);
         for (final item in model.ingredients) {
           expect(item.ingredient, isNotEmpty);

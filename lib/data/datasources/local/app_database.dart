@@ -20,7 +20,7 @@ class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
 
-  static const int schemaVersion = 10;
+  static const int schemaVersion = 11;
 
   Database? _database;
 
@@ -224,6 +224,9 @@ class AppDatabase {
       }
       if (oldVersion < 10) {
         await _migrateToV10(db);
+      }
+      if (oldVersion < 11) {
+        await _seedRecipes(db);
       }
     } catch (e, st) {
       debugPrint(

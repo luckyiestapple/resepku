@@ -23,7 +23,7 @@ const _extraIndonesianDesserts = <Map<String, dynamic>>[
     'region': 'Jawa Tengah',
     'island': 'Jawa',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/klepon.jpg',
     'ingredients': [
       {'ingredient': 'Tepung ketan putih', 'measure': '250 g'},
       {'ingredient': 'Tepung beras', 'measure': '30 g'},
@@ -47,7 +47,7 @@ const _extraIndonesianDesserts = <Map<String, dynamic>>[
     'region': 'Sulawesi Selatan',
     'island': 'Sulawesi',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/es_pisang_ijo.jpg',
     'ingredients': [
       {'ingredient': 'Pisang raja matang', 'measure': '5 buah'},
       {'ingredient': 'Tepung beras', 'measure': '150 g'},
@@ -73,7 +73,7 @@ const _japaneseRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Japanese',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/ramen_shoyu.jpg',
     'ingredients': [
       {'ingredient': 'Mi ramen basah', 'measure': '200 g'},
       {'ingredient': 'Paha ayam fillet', 'measure': '250 g'},
@@ -97,7 +97,7 @@ const _japaneseRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Japanese',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/teriyaki_salmon.jpg',
     'ingredients': [
       {'ingredient': 'Fillet ikan salmon', 'measure': '300 g'},
       {'ingredient': 'Kecap asin manis (teriyaki)', 'measure': '4 sdm'},
@@ -119,7 +119,7 @@ const _japaneseRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Japanese',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/katsudon.jpg',
     'ingredients': [
       {'ingredient': 'Dada ayam fillet', 'measure': '300 g'},
       {'ingredient': 'Tepung roti (panko)', 'measure': '100 g'},
@@ -142,7 +142,7 @@ const _japaneseRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'Japanese',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/tamagoyaki.jpg',
     'ingredients': [
       {'ingredient': 'Telur ayam', 'measure': '4 butir'},
       {'ingredient': 'Kaldu ayam cair', 'measure': '3 sdm'},
@@ -164,7 +164,7 @@ const _japaneseRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'Japanese',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/onigiri_tuna.jpg',
     'ingredients': [
       {'ingredient': 'Nasi pulen hangat', 'measure': '350 g'},
       {'ingredient': 'Tuna kaleng tiriskan', 'measure': '120 g'},
@@ -186,7 +186,7 @@ const _japaneseRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Japanese',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/mochi_kacang_merah.jpg',
     'ingredients': [
       {'ingredient': 'Tepung ketan putih', 'measure': '150 g'},
       {'ingredient': 'Gula pasir', 'measure': '40 g'},
@@ -207,7 +207,7 @@ const _japaneseRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Japanese',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/dorayaki.jpg',
     'ingredients': [
       {'ingredient': 'Tepung terigu serbaguna', 'measure': '150 g'},
       {'ingredient': 'Telur ayam', 'measure': '2 butir'},
@@ -233,7 +233,7 @@ const _koreanRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Korean',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/bibimbap.jpg',
     'ingredients': [
       {'ingredient': 'Nasi putih hangat', 'measure': '2 piring'},
       {'ingredient': 'Daging sapi iris tipis', 'measure': '200 g'},
@@ -257,7 +257,7 @@ const _koreanRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Korean',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/bulgogi.jpg',
     'ingredients': [
       {'ingredient': 'Daging has dalam iris tipis', 'measure': '400 g'},
       {'ingredient': 'Kecap asin', 'measure': '4 sdm'},
@@ -280,7 +280,7 @@ const _koreanRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Korean',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/kimchi_jjigae.jpg',
     'ingredients': [
       {'ingredient': 'Kimchi sawi beserta kuahnya', 'measure': '250 g'},
       {'ingredient': 'Tahu putih sutra potong kotak', 'measure': '200 g'},
@@ -303,7 +303,7 @@ const _koreanRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Korean',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/japchae.jpg',
     'ingredients': [
       {'ingredient': 'Soun ubi Korea (dangmyeon)', 'measure': '200 g'},
       {'ingredient': 'Jamur shiitake iris', 'measure': '80 g'},
@@ -326,7 +326,7 @@ const _koreanRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'Korean',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/tteokbokki.jpg',
     'ingredients': [
       {'ingredient': 'Kue beras Korea (tteok)', 'measure': '300 g'},
       {'ingredient': 'Bakso ikan iris', 'measure': '100 g'},
@@ -349,7 +349,7 @@ const _koreanRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Korean',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/bingsu_mangga.jpg',
     'ingredients': [
       {'ingredient': 'Susu cair UHT beku', 'measure': '400 ml'},
       {'ingredient': 'Susu kental manis', 'measure': '3 sdm'},
@@ -370,7 +370,7 @@ const _koreanRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Korean',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/hotteok.jpg',
     'ingredients': [
       {'ingredient': 'Tepung terigu protein sedang', 'measure': '200 g'},
       {'ingredient': 'Tepung ketan', 'measure': '40 g'},
@@ -396,7 +396,7 @@ const _italianRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Italian',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/spaghetti_bolognese.jpg',
     'ingredients': [
       {'ingredient': 'Pasta spageti', 'measure': '250 g'},
       {'ingredient': 'Daging sapi giling', 'measure': '250 g'},
@@ -419,7 +419,7 @@ const _italianRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Italian',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/carbonara.jpg',
     'ingredients': [
       {'ingredient': 'Pasta fettuccine', 'measure': '250 g'},
       {'ingredient': 'Daging sapi asap potong dadu', 'measure': '120 g'},
@@ -441,7 +441,7 @@ const _italianRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Italian',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/lasagna.jpg',
     'ingredients': [
       {'ingredient': 'Lembaran pasta lasagna', 'measure': '9 lembar'},
       {'ingredient': 'Daging sapi giling', 'measure': '300 g'},
@@ -464,7 +464,7 @@ const _italianRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Italian',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/risotto_jamur.jpg',
     'ingredients': [
       {'ingredient': 'Beras arborio atau beras pulen', 'measure': '200 g'},
       {'ingredient': 'Jamur kancing iris', 'measure': '200 g'},
@@ -486,7 +486,7 @@ const _italianRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'Italian',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/pizza_margherita.jpg',
     'ingredients': [
       {'ingredient': 'Tepung terigu protein tinggi', 'measure': '250 g'},
       {'ingredient': 'Ragi instan', 'measure': '1 sdt'},
@@ -508,7 +508,7 @@ const _italianRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Italian',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/tiramisu.jpg',
     'ingredients': [
       {'ingredient': 'Biskuit ladyfinger', 'measure': '16 buah'},
       {'ingredient': 'Keju mascarpone atau cream cheese', 'measure': '250 g'},
@@ -530,7 +530,7 @@ const _italianRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Italian',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/panna_cotta.jpg',
     'ingredients': [
       {'ingredient': 'Krim cair (heavy cream)', 'measure': '300 ml'},
       {'ingredient': 'Susu cair putih', 'measure': '150 ml'},
@@ -555,7 +555,7 @@ const _thaiRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Thai',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/pad_thai.jpg',
     'ingredients': [
       {'ingredient': 'Kwetiau beras kering rendam', 'measure': '200 g'},
       {'ingredient': 'Udang kupas', 'measure': '200 g'},
@@ -579,7 +579,7 @@ const _thaiRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Thai',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/tom_yum.jpg',
     'ingredients': [
       {'ingredient': 'Udang ukuran sedang', 'measure': '300 g'},
       {'ingredient': 'Jamur merang belah dua', 'measure': '150 g'},
@@ -603,7 +603,7 @@ const _thaiRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Thai',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/kari_hijau_thai.jpg',
     'ingredients': [
       {'ingredient': 'Dada ayam potong dadu', 'measure': '350 g'},
       {'ingredient': 'Pasta kari hijau Thai', 'measure': '3 sdm'},
@@ -626,7 +626,7 @@ const _thaiRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Thai',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/nasi_goreng_nanas.jpg',
     'ingredients': [
       {'ingredient': 'Nasi putih pera', 'measure': '2 piring'},
       {'ingredient': 'Nanas potong dadu', 'measure': '150 g'},
@@ -649,7 +649,7 @@ const _thaiRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'Thai',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/som_tam.jpg',
     'ingredients': [
       {'ingredient': 'Pepaya muda serut halus', 'measure': '250 g'},
       {'ingredient': 'Tomat ceri belah dua', 'measure': '8 buah'},
@@ -673,7 +673,7 @@ const _thaiRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Thai',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/mango_sticky_rice.jpg',
     'ingredients': [
       {'ingredient': 'Beras ketan putih rendam', 'measure': '250 g'},
       {'ingredient': 'Santan kental', 'measure': '350 ml'},
@@ -696,7 +696,7 @@ const _thaiRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Thai',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/tub_tim_krob.jpg',
     'ingredients': [
       {'ingredient': 'Bengkuang potong dadu kecil', 'measure': '200 g'},
       {'ingredient': 'Sirup merah cocopandan', 'measure': '4 sdm'},
@@ -721,7 +721,7 @@ const _frenchRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'French',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/french_onion_soup.jpg',
     'ingredients': [
       {'ingredient': 'Bawang bombai iris tipis', 'measure': '4 buah'},
       {'ingredient': 'Mentega tawar', 'measure': '3 sdm'},
@@ -743,7 +743,7 @@ const _frenchRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'French',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/ratatouille.jpg',
     'ingredients': [
       {'ingredient': 'Terong ungu iris bulat tipis', 'measure': '1 buah'},
       {'ingredient': 'Zukini hijau iris bulat tipis', 'measure': '1 buah'},
@@ -765,7 +765,7 @@ const _frenchRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'French',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/quiche_lorraine.jpg',
     'ingredients': [
       {'ingredient': 'Kulit pai siap pakai', 'measure': '1 lembar'},
       {'ingredient': 'Telur ayam', 'measure': '3 butir'},
@@ -787,7 +787,7 @@ const _frenchRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'French',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/ayam_panggang_herb.jpg',
     'ingredients': [
       {'ingredient': 'Paha ayam utuh', 'measure': '4 potong'},
       {'ingredient': 'Mentega', 'measure': '3 sdm'},
@@ -809,7 +809,7 @@ const _frenchRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'French',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/croissant.jpg',
     'ingredients': [
       {'ingredient': 'Kulit puff pastry siap pakai', 'measure': '2 lembar'},
       {'ingredient': 'Mentega tawar', 'measure': '25 g'},
@@ -829,7 +829,7 @@ const _frenchRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'French',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/creme_brulee.jpg',
     'ingredients': [
       {'ingredient': 'Krim cair (heavy cream)', 'measure': '350 ml'},
       {'ingredient': 'Kuning telur', 'measure': '4 butir'},
@@ -849,7 +849,7 @@ const _frenchRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'French',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/mousse_cokelat.jpg',
     'ingredients': [
       {'ingredient': 'Cokelat hitam batang cincang', 'measure': '150 g'},
       {'ingredient': 'Krim kocok cair', 'measure': '250 ml'},
@@ -872,7 +872,7 @@ const _mexicanRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Mexican',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/taco_sapi.jpg',
     'ingredients': [
       {'ingredient': 'Kulit tortila jagung atau gandum', 'measure': '6 lembar'},
       {'ingredient': 'Daging sapi giling', 'measure': '300 g'},
@@ -895,7 +895,7 @@ const _mexicanRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Mexican',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/burrito_ayam.jpg',
     'ingredients': [
       {'ingredient': 'Tortila ukuran besar', 'measure': '4 lembar'},
       {'ingredient': 'Dada ayam suwir matang', 'measure': '250 g'},
@@ -917,7 +917,7 @@ const _mexicanRecipes = <Map<String, dynamic>>[
     'category': 'Hidangan utama',
     'area': 'Mexican',
     'mealType': 'berat',
-    'thumb': '',
+    'thumb': 'assets/images/enchiladas.jpg',
     'ingredients': [
       {'ingredient': 'Kulit tortila', 'measure': '6 lembar'},
       {'ingredient': 'Daging ayam suwir', 'measure': '300 g'},
@@ -939,7 +939,7 @@ const _mexicanRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'Mexican',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/quesadilla.jpg',
     'ingredients': [
       {'ingredient': 'Kulit tortila', 'measure': '4 lembar'},
       {'ingredient': 'Ayam panggang iris tipis', 'measure': '150 g'},
@@ -960,7 +960,7 @@ const _mexicanRecipes = <Map<String, dynamic>>[
     'category': 'Camilan',
     'area': 'Mexican',
     'mealType': 'ringan',
-    'thumb': '',
+    'thumb': 'assets/images/guacamole.jpg',
     'ingredients': [
       {'ingredient': 'Buah alpukat matang', 'measure': '2 buah'},
       {'ingredient': 'Tomat merah buang biji cincang', 'measure': '1 buah'},
@@ -982,7 +982,7 @@ const _mexicanRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Mexican',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/churros.jpg',
     'ingredients': [
       {'ingredient': 'Tepung terigu serbaguna', 'measure': '150 g'},
       {'ingredient': 'Air', 'measure': '250 ml'},
@@ -1004,7 +1004,7 @@ const _mexicanRecipes = <Map<String, dynamic>>[
     'category': 'Dessert',
     'area': 'Mexican',
     'mealType': 'dessert',
-    'thumb': '',
+    'thumb': 'assets/images/flan_karamel.jpg',
     'ingredients': [
       {'ingredient': 'Telur ayam', 'measure': '4 butir'},
       {'ingredient': 'Susu kental manis', 'measure': '200 ml'},
